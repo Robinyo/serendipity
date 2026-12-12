@@ -36,8 +36,9 @@ The primary agent is now `qwen4:35b-a3b`, served by Ollama on the Mac Mini over 
 
 `/.hermes.md` (4,552 bytes, last updated 2026-09-16).
 
-This is the equivalent of the [Hands-On Harness Engineering](https://hands-on-harness-engineering.com/) tutorial's `AGENTS.md`/`CLAUDE.md`. It tells Hermes:
+This is the equivalent of the [Hands-On Harness Engineering](https://hands-on-harness-engineering.com/) tutorial's `AGENTS.md`/`CLAUDE.md`. 
 
+It tells Hermes:
 - The repo has a canonical knowledge layer in `.knowledge/` (Open Knowledge Format monorepo), separate from the rendered `website/docs/` Docusaurus site.
 - The `.knowledge/` files are the single source of truth for project facts, decisions, and architecture. `website/docs/` is a rendered, procedural layer.
 - The index of what lives where: `.knowledge/index.md`, `.knowledge/log.md` (ADR log), `.knowledge/backend/`, `.knowledge/frontend/`, `.knowledge/integration/`.
@@ -78,8 +79,8 @@ Skills are Hermes's mechanism for loading specialised workflows when a task matc
       "apiBase": "http://192.168.2.1:11434"
     },
     {
-      "title": "Qwen 2.5 Coder 14B",
-      "model": "qwen2.5-coder:14b",
+      "title": "Qwen 3.8 27b",
+      "model": "qwen3.8:27b",
       "provider": "ollama",
       "apiBase": "http://192.168.2.1:11434"
     }
@@ -87,8 +88,8 @@ Skills are Hermes's mechanism for loading specialised workflows when a task matc
   "customInstructions": [
     "This project uses Angular 22.1.1, Spring Boot 4.0.1, Spring Cloud 2025.1.0, and Java 25.",
     "Always consult .continue/rules/serendipity-versions.md and .knowledge/ for version-specific guidance before answering.",
-    "Qwen 2.5 Coder 14B (~2024 training) does NOT reliably know Spring Boot 4, Angular v22, or Java 25; Qwen4 35b a3b is newer, but still verify version-specific APIs and behavior against the repo.",
-    "Use Qwen 2.5 Coder 14B for quick code structure, refactoring, and style checks; use Qwen4 35b a3b for heavier reasoning, multi-file edits, and code review.",
+    "Qwen 3.8 27b and Qwen4 35b a3b are both local models; version-specific APIs and behavior should still be verified against the repo, as training data may not cover Spring Boot 4, Angular v22, or Java 25.",
+    "Use Qwen 3.8 27b for quick code structure, refactoring, and style checks; use Qwen4 35b a3b for heavier reasoning, multi-file edits, and code review.",
     "When answering a version-specific question, include the relevant doc excerpt or API signature from .continue/rules/serendipity-versions.md or .knowledge/ in your response context."
   ]
 }
@@ -100,7 +101,7 @@ Skills are Hermes's mechanism for loading specialised workflows when a task matc
 - Serendipity security model (Keycloak, two-token model, roles, groups, `manager` attribute)
 - Role tiers (partner → analyst) and the sample org (Shane Longman)
 - The `.knowledge/` doc map
-- Model-selection guidance (Solar Pro 4 vs Qwen) — when to use which
+- Model-selection guidance (qwen4:35b-a3b vs qwen3.8:27b) — when to use which
 - The resolved `username` vs `preferred_username` note (line 55 of `application.yml`)
 
 This layer exists because the Mini's models can't rely on pre-training for Spring Boot 4 / Angular v22 / Java 25. The rules file is the system-prompt-equivalent that gives them version hints.

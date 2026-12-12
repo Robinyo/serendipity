@@ -7,8 +7,8 @@
       "apiBase": "http://192.168.2.1:11434"
     },
     {
-      "title": "Qwen 2.5 Coder 14B",
-      "model": "qwen2.5-coder:14b",
+      "title": "Qwen 3.8 27b",
+      "model": "qwen3.8:27b",
       "provider": "ollama",
       "apiBase": "http://192.168.2.1:11434"
     }
@@ -16,8 +16,8 @@
   "customInstructions": [
     "This project uses Angular 22.1.1, Spring Boot 4.0.1, Spring Cloud 2025.1.0, and Java 25.",
     "Always consult .continue/rules/serendipity-versions.md and .knowledge/ for version-specific guidance before answering.",
-    "Qwen 2.5 Coder 14B (~2024 training) does NOT reliably know Spring Boot 4, Angular v22, or Java 25; Qwen4 35b a3b is newer, but still verify version-specific APIs and behavior against the repo.",
-    "Use Qwen 2.5 Coder 14B for quick code structure, refactoring, and style checks; use Qwen4 35b a3b for heavier reasoning, multi-file edits, and code review.",
+    "Qwen 3.8 27b and Qwen4 35b a3b are both local models; version-specific APIs and behavior should still be verified against the repo, as training data may not cover Spring Boot 4, Angular v22, or Java 25.",
+    "Use Qwen 3.8 27b for quick code structure, refactoring, and style checks; use Qwen4 35b a3b for heavier reasoning, multi-file edits, and code review.",
     "When answering a version-specific question, include the relevant doc excerpt or API signature from .continue/rules/serendipity-versions.md or .knowledge/ in your response context."
   ]
 }

@@ -1,10 +1,10 @@
 # Serendipity Project — Version-Specific Rules
 
-**Purpose:** Give local models (Qwen 2.5 Coder, ~2024 training) enough version context to avoid giving outdated answers for this project's stack.
+**Purpose:** Give local models enough version context to avoid giving outdated answers for this project's stack.
 
-**Primary model:** Solar Pro 4 (via Hermes on the MacBook Air) — 2026-02 knowledge cutoff, already knows Spring Boot 4, Angular v22, and Java 25. Use this model for version-specific questions.
+**Primary model:** qwen4:35b-a3b (Ollama on the Mac Mini at `http://192.168.2.1:11434`) — use for version-specific questions, heavier reasoning, multi-file edits, and code review. This rules file is the source of version hints (Spring Boot 4, Angular v22, Java 25).
 
-**Local model:** Qwen 2.5 Coder 7B/14B on the Mac Mini (Ollama at `http://192.168.2.1:11434`) — use for general code structure, refactoring, and code review. Not reliable for version-specific APIs.
+**Second model:** qwen3.8:27b (Ollama on the Mac Mini, same endpoint) — use for quick code structure, refactoring, and style checks. Not reliable for version-specific APIs.
 
 ---
 
@@ -196,10 +196,10 @@
 
 | Question type | Model |
 |---|---|
-| "What's the Spring Boot 4 way to configure X?" | **Solar Pro 4 (Hermes)** — knows Boot 4 |
-| "How do I write Angular v22 standalone component with signals?" | **Solar Pro 4 (Hermes)** — knows v22 |
-| "Does this Java 25 code look right?" | **Solar Pro 4 (Hermes)** — knows Java 25 |
-| "Refactor this TypeScript function" | **Qwen 2.5 Coder (Mini)** — fine for structure |
-| "Review this Java code for style/issues" | **Qwen 2.5 Coder (Mini)** — fine for review |
-| "Write a boilerplate Spring controller" | **Solar Pro 4 (Hermes)** — version-aware |
-| "Explain this code to me" | **Either** — Qwen for fast, Solar for version context |
+| "What's the Spring Boot 4 way to configure X?" | **qwen4:35b-a3b** — version-specific work |
+| "How do I write Angular v22 standalone component with signals?" | **qwen4:35b-a3b** — version-specific work |
+| "Does this Java 25 code look right?" | **qwen4:35b-a3b** — version-specific work |
+| "Refactor this TypeScript function" | **qwen3.8:27b** — fine for structure |
+| "Review this Java code for style/issues" | **qwen3.8:27b** — fine for review |
+| "Write a boilerplate Spring controller" | **qwen4:35b-a3b** — version-aware |
+| "Explain this code to me" | **Either** — qwen3.8:27b for fast, qwen4:35b-a3b for version context |
