@@ -1,43 +1,42 @@
 # Overview
 
-> How Solar Pro 4 (Hermes) and the Mac Mini's Ollama models are wired together as a coding harness for this repository.
+> How Hermes (running qwen4:35b-a3b, served by Ollama on the Mac Mini over Thunderbolt) is wired together as a coding harness for this repository.
 
 ## Topology
 
 ```
-Mac Book Air (host)
+MacBook Air (host, 32 GB, 192.168.2.2)
   └── Hermes desktop app
-        └── Solar Pro 4  (primary agent — Upstage, via Nous provider)
+        └── qwen4:35b-a3b  (primary agent — Ollama on Mac Mini, via Thunderbolt)
               ├── reads .hermes.md  (repo-level instructions)
               ├── reads .knowledge/  (canonical project knowledge)
               ├── loads skills  (on demand, by topic)
               ├── uses memory  (persistent cross-session facts)
               ├── uses session_search  (recover earlier turns)
-              └── calls Mac Mini via HTTP when a code task benefits from a second opinion
+              └── calls the Mac Mini over Thunderbolt for inference
 
-Mac Mini (M5 Pro, 64 GB, 192.168.2.1)
+Mac Mini (inference host, 64 GB, 192.168.2.1)
   └── Ollama
-        ├── qwen2.5-coder:14b  (supplementary reviewer — ~2024 training)
-        └── qwen2.5-coder:7b   (fast supplementary reviewer)
+        ├── qwen4:35b-a3b  (primary agent model)
+        └── qwen3.8:27b    (also available on the same endpoint)
 ```
 
 **Model roles:**
 
-| Model | Where | Role | Training cutoff |
-|---|---|---|---|
-| Solar Pro 4 | Hermes on MBA, API (Upstage/Nous) | Primary — version-specific work, authoritative decisions, doc authorship | 2026-02 |
-| Qwen 2.5 Coder 14B | Ollama on Mini, `http://192.168.2.1:11434` | Supplementary reviewer — code review, exploratory QA | ~2024 |
-| Qwen 2.5 Coder 7B | Ollama on Mini, same endpoint | Fast supplementary reviewer | ~2024 |
+| Model         | Where                                         | Role                                                                           | Notes                                                                  |
+|---------------|-----------------------------------------------|--------------------------------------------------------------------------------|------------------------------------------------------------------------|
+| qwen4:35b-a3b | Ollama on Mini, `http://192.168.2.1:11434/v1` | Primary agent — version-specific work, authoritative decisions, doc authorship | Served locally over Thunderbolt; 64K context (`ollama_num_ctx: 64000`) |
+| qwen3.8:27b   | Ollama on Mini, same endpoint                 | Also available on the same endpoint                                            | Listed in `custom_providers`                                           |
 
-Solar Pro 4 knows Spring Boot 4, Angular v22, and Java 25 from training (cutoff 2026-02). The Mini's Qwen models do not reliably know those versions (their training predates them), so they are consulted as opinionated reviewers, not as authoritative sources on version-specific correctness. The `.continue/rules/` file gives them version hints when they are used.
+The primary agent is now `qwen4:35b-a3b`, served by Ollama on the Mac Mini over the Thunderbolt link — not a cloud API. Because it runs locally, the `.continue/rules/serendipity-versions.md` file is the source of version hints (Spring Boot 4, Angular v22, Java 25) for the model; the model is not assumed to know those versions from training alone.
 
 ## What each layer contributes
 
 ### `.hermes.md` — repo-level instructions (root)
 
-`/Users/rob/workspace/Hermes/serendipity/.hermes.md` (4,552 bytes, last updated 2026-09-16).
+`/.hermes.md` (4,552 bytes, last updated 2026-09-16).
 
-This is the equivalent of the tutorial's `AGENTS.md`/`CLAUDE.md`. It tells Hermes:
+This is the equivalent of the [Hands-On Harness Engineering](https://hands-on-harness-engineering.com/) tutorial's `AGENTS.md`/`CLAUDE.md`. It tells Hermes:
 
 - The repo has a canonical knowledge layer in `.knowledge/` (Open Knowledge Format monorepo), separate from the rendered `website/docs/` Docusaurus site.
 - The `.knowledge/` files are the single source of truth for project facts, decisions, and architecture. `website/docs/` is a rendered, procedural layer.
@@ -73,19 +72,24 @@ Skills are Hermes's mechanism for loading specialised workflows when a task matc
 {
   "models": [
     {
-      "name": "Qwen 2.5 Coder 14B",
+      "title": "Qwen4 35b a3b",
+      "model": "qwen4:35b-a3b",
       "provider": "ollama",
-      "apiBase": "http://192.168.2.1:11434",
-      "model": "qwen2.5-coder:14b",
-      "customInstructions": "Read .continue/rules/serendipity-versions.md before responding..."
+      "apiBase": "http://192.168.2.1:11434"
     },
     {
-      "name": "Qwen 2.5 Coder 7B (fast)",
+      "title": "Qwen 2.5 Coder 14B",
+      "model": "qwen2.5-coder:14b",
       "provider": "ollama",
-      "apiBase": "http://192.168.2.1:11434",
-      "model": "qwen2.5-coder:7b",
-      "customInstructions": "..."
+      "apiBase": "http://192.168.2.1:11434"
     }
+  ],
+  "customInstructions": [
+    "This project uses Angular 22.1.1, Spring Boot 4.0.1, Spring Cloud 2025.1.0, and Java 25.",
+    "Always consult .continue/rules/serendipity-versions.md and .knowledge/ for version-specific guidance before answering.",
+    "Qwen 2.5 Coder 14B (~2024 training) does NOT reliably know Spring Boot 4, Angular v22, or Java 25; Qwen4 35b a3b is newer, but still verify version-specific APIs and behavior against the repo.",
+    "Use Qwen 2.5 Coder 14B for quick code structure, refactoring, and style checks; use Qwen4 35b a3b for heavier reasoning, multi-file edits, and code review.",
+    "When answering a version-specific question, include the relevant doc excerpt or API signature from .continue/rules/serendipity-versions.md or .knowledge/ in your response context."
   ]
 }
 ```
@@ -147,11 +151,11 @@ The gaps are intentional or incidental:
 
 ## How a typical session flows
 
-1. **Start:** Hermes (Solar Pro 4) is already running in the Serendipity desktop project. The `.hermes.md` and `.knowledge/` layers are in context.
-2. **User request arrives:** Solar Pro 4 reads the request, checks `.knowledge/` for relevant project facts, and decides whether a skill applies.
+1. **Start:** Hermes (qwen4:35b-a3b) is already running in the Serendipity desktop project. The `.hermes.md` and `.knowledge/` layers are in context.
+2. **User request arrives:** qwen4:35b-a3b reads the request, checks `.knowledge/` for relevant project facts, and decides whether a skill applies.
 3. **Skill load (if applicable):** A skill is loaded if the task matches a specialised workflow (e.g. systematic debugging, TDD, code review). The skill carries the user's preferred approach for that task type.
-4. **Version-specific work:** Solar Pro 4 handles version-specific correctness (Spring Boot 4, Angular v22, Java 25) from training. No RAG needed for the primary model.
-5. **Supplementary review (optional):** If a code task benefits from a second opinion, Solar Pro 4 calls the Mac Mini's Ollama endpoint via HTTP. The Mini's model reads `.continue/rules/serendipity-versions.md` first for version hints, then responds. Its recommendations are treated as opinions to weigh, not as authoritative — Solar Pro 4 validates against the actual project files and `.knowledge/`.
+4. **Version-specific work:** qwen4:35b-a3b handles version-specific correctness (Spring Boot 4, Angular v22, Java 25). Because it runs locally, version hints come from `.continue/rules/serendipity-versions.md` rather than from training knowledge alone. No RAG needed.
+5. **Second opinion (optional):** If a code task benefits from a second opinion, the other model on the same Ollama endpoint (qwen3.8:27b) can be consulted. It reads `.continue/rules/serendipity-versions.md` first for version hints, then responds. Its recommendations are treated as opinions to weigh, not as authoritative — the primary model validates against the actual project files and `.knowledge/`.
 6. **Changes:** Edits are applied to files, verified with reads and terminal commands (git, builds, tests), and committed locally when the user asks. Pushing to GitHub is the user's decision — the assistant does not push.
 7. **Session end / compaction:** When the session grows long, Hermes compacts the context. The summary becomes background reference; detail is recoverable via session_search.
 
@@ -178,15 +182,15 @@ The main thing the tutorial's lens surfaces as a gap: Serendipity does not have 
 
 ### Files Referenced
 
-- `/Users/rob/workspace/Hermes/serendipity/.hermes.md` — repo-level instructions (root)
-- `/Users/rob/workspace/Hermes/serendipity/.knowledge/` — canonical project knowledge (Open Knowledge Format monorepo)
-- `/Users/rob/workspace/Hermes/serendipity/.continuerc` — Ollama model config for the Mac Mini
-- `/Users/rob/workspace/Hermes/serendipity/.continue/rules/serendipity-versions.md` — version guidance for local models
+- `/Users/rob/workspace/serendipity/.hermes.md` — repo-level instructions (root)
+- `/Users/rob/workspace/serendipity/.knowledge/` — canonical project knowledge (Open Knowledge Format monorepo)
+- `/Users/rob/workspace/serendipity/.continuerc` — Ollama model config for the Mac Mini
+- `/Users/rob/workspace/serendipity/.continue/rules/serendipity-versions.md` — version guidance for local models
 - Hermes memory — persistent cross-session facts (profile-level, not repo files)
 - Hermes skills — on-demand specialised workflows (app-level, not repo files)
 
 ### Harness Engineering
 
-* Walkinglabs docs: [Learn Harness Engineering](https://walkinglabs.github.io/learn-harness-engineering/en/)
+* Walkinglabs: [Hands-On Harness Engineering](https://hands-on-harness-engineering.com/)
 * Zhiqiang Shen's website: [Dive into Claude Code: The Design Space of Today’s and Future AI Agent Systems](https://zhiqiangshen.com/projects/Claude_Code_Report/Claude_Code_Report.pdf)
 * GitHub: [NG Agentic Engineering](https://github.com/L-X-T/ng-agentic-skills)
