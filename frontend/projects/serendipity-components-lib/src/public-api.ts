@@ -20,6 +20,8 @@ export { ConfirmDialog } from './lib/components/dialogs/confirm-dialog/confirm-d
 export { Placeholder } from './lib/components/placeholder/placeholder';
 export { SnackBar } from './lib/components/snack-bar/snack-bar';
 
+export { Spreadsheet } from './lib/components/spreadsheet/spreadsheet';
+
 // Use "export type" for interfaces to let isolatedModules compile them correctly
 export type { ColumnDef } from './lib/models/models';
 

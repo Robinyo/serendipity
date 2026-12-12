@@ -207,6 +207,25 @@
 
         </mat-tab>
 
+        <mat-tab>
+
+          <ng-template mat-tab-label>
+            <mat-icon class="material-symbols-outlined md-tab-icon"> account_balance </mat-icon>
+            <span> Financial Statements </span>
+          </ng-template>
+
+          <ng-template matTabContent>
+
+            @if (viewMode === 'card') {
+
+              <spreadsheet></spreadsheet>
+
+            }
+
+          </ng-template>
+
+        </mat-tab>
+
       </mat-tab-group>
 
     </div>

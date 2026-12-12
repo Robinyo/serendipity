@@ -36,3 +36,4 @@ Since the model cannot rely on pre-training for these specific versions, apply t
 
 * **Augment with RAG (Retrieval-Augmented Generation):** Index the official migration guides, API docs, or GitHub release notes for Spring Boot 4, Java 25, and Angular v22 into a local vector store (like Chromadb or Qdrant) inside tools like **Continue.dev** (VS Code extension) or **Open WebUI**.
 * **System Prompt Specs:** Pass the breaking changes (e.g., *"Use Angular Signals instead of RxJS for state"* or *"Use Java 25 scoped values instead of ThreadLocal"*) directly in your system prompt or `.cursorrules` / `.continuerc` config file.
+* 

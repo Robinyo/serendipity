@@ -10,7 +10,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { Observable, of } from 'rxjs';
 import { first, tap } from 'rxjs/operators';
 
-import { ActivityBar, CommandBar, AbstractItem } from 'serendipity-components-lib';
+import { ActivityBar, CommandBar, Spreadsheet } from 'serendipity-components-lib';
 import { FormJsWrapper } from 'serendipity-camunda-lib';
 
 import { AbstractPartyItem } from '../../components/abstract/PartyItem';
@@ -36,7 +36,8 @@ import { ACCOUNTS, Tab } from './constants';
     MatExpansionPanel,
     MatExpansionPanelContent,
     MatExpansionPanelHeader,
-    MatExpansionPanelTitle
+    MatExpansionPanelTitle,
+    Spreadsheet
   ],
   templateUrl: './account.html',
   changeDetection: ChangeDetectionStrategy.Eager,
