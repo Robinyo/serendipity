@@ -36,7 +36,7 @@ The primary agent is now `qwen4:35b-a3b`, served by Ollama on the Mac Mini over 
 
 `/.hermes.md` (4,552 bytes, last updated 2026-09-16).
 
-This is the equivalent of the [Learn Harness Engineering](https://walkinglabs.github.io/learn-harness-engineering/en/) tutorial's `AGENTS.md`/`CLAUDE.md`. 
+This is the equivalent of the [Learn Harness Engineering](https://walkinglabs.github.io/learn-harness-engineering/en/) course's `AGENTS.md`/`CLAUDE.md`. 
 
 It tells Hermes:
 - The repo has a canonical knowledge layer in `.knowledge/` (Open Knowledge Format monorepo), separate from the rendered `website/docs/` Docusaurus site.
