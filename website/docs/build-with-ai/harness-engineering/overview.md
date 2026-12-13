@@ -50,20 +50,34 @@ It tells Hermes:
 
 `/.knowledge/` is the Open Knowledge Format monorepo. When Hermes needs a project fact — architecture decision, security model, backend/frontend structure, API contracts — it reads the relevant `.knowledge/` file first, not memory or inference.
 
-| File | What it is |
-|---|---|
-| `.knowledge/index.md` | Global monorepo map and entry point |
-| `.knowledge/log.md` | Architecture decision log (ADR-0001 through ADR-0005) |
-| `.knowledge/backend/index.md` | Spring Boot backend architecture: modules, build, runtime topology |
-| `.knowledge/backend/security.md` | Security model: Keycloak, two-token model, roles, groups, `manager` attribute, enforcement |
-| `.knowledge/frontend/index.md` | Angular 22 + BFF flow + token relay + `/api.me` |
-| `.knowledge/integration/api-contracts.md` | API contract layer (placeholder in v1; current surface + target state) |
+| File                                      | What it is                                                                                 |
+|-------------------------------------------|--------------------------------------------------------------------------------------------|
+| `.knowledge/index.md`                     | Global monorepo map and entry point                                                        |
+| `.knowledge/log.md`                       | Architecture decision log (ADR-0001 through ADR-0005)                                      |
+| `.knowledge/backend/index.md`             | Spring Boot backend architecture: modules, build, runtime topology                         |
+| `.knowledge/backend/security.md`          | Security model: Keycloak, two-token model, roles, groups, `manager` attribute, enforcement |
+| `.knowledge/frontend/index.md`            | Angular 22 + BFF flow + token relay + `/api.me`                                            |
+| `.knowledge/integration/api-contracts.md` | API contract layer (placeholder in v1; current surface + target state)                     |
 
 The `.knowledge/` layer serves the same role as the tutorial's "system-of-record docs" — it is the place Hermes checks before inferring or recalling.
 
 ### Skills — on-demand specialised knowledge
 
-Skills are Hermes's mechanism for loading specialised workflows when a task matches. They are Hermes app-level, not repo files — they live in the Hermes profile, not in the Serendipity repo. When a session touches a task type that has a skill (debugging, testing, code review, documentation consistency, GitHub operations, and a few others), the skill loads and carries the user's preferred approach and quality standards for that task type. The repo therefore doesn't enumerate skills as config — skills are an orthogonal, app-level layer that the harness can call on when relevant.
+Skills are Hermes's mechanism for loading specialised workflows when a task matches. When a session touches a task type that has a skill (debugging, testing, code review, documentation consistency, GitHub operations, and a few others), the skill loads and carries the user's preferred approach and quality standards for that task type.
+
+Skills resolve from several sources at a fixed precedence — **project > profile > create_dir > external** — so a project-local skill overrides a same-named profile skill. For this repo, two sources matter:
+
+| Source              | Where                                                 | When it loads                                                              |
+|---------------------|-------------------------------------------------------|----------------------------------------------------------------------------|
+| Profile (app-level) | `~/.hermes/skills/`                                   | Always — ships with the Hermes profile                                     |
+| Project-local       | `<repo>/.hermes/skills/` and `<repo>/.agents/skills/` | Only when the repo is trusted **and** the session's cwd resolves inside it |
+
+Project-local skills are the newer capability: they let the repo carry its own skills. But Hermes will not auto-source them from an arbitrary git clone — that would be a prompt-injection vector — so they load only under two conditions:
+
+1. **Trust:** the repo root is listed in `skills.trusted_project_dirs`, set by `hermes skills trust <repo>` (which writes to `~/.hermes/config.yaml`).
+2. **Working directory:** the session's effective cwd resolves inside that repo. Hermes resolves cwd through a ladder — session-bound cwd → the surface's `TERMINAL_CWD` → process cwd — and treats `$HOME` itself as a non-project, so a session started from the home directory sees no project skills even when the repo is trusted.
+
+The repo therefore doesn't enumerate skills as config — skills are an orthogonal layer the harness calls on when relevant. Serendipity carries project-local skills under `.agents/skills/` (e.g. `frontend/angular-developer`); they become available to Hermes only once the repo is trusted and the session starts inside it.
 
 ### `.continuerc` + `.continue/rules/` — version guidance for local models
 
@@ -134,15 +148,15 @@ This is the Serendipity equivalent of the tutorial's session handoff and progres
 
 Compared to the tutorial's recommended minimal pack:
 
-| Tutorial file | Serendipity equivalent | Status |
-|---|---|---|
-| `AGENTS.md` / `CLAUDE.md` | `.hermes.md` | ✅ Exists — repo-level instructions |
-| `feature_list.json` | — | ❌ Not present — work is tracked via git commits + session context |
-| `claude-progress.md` | session compaction + session_search | ✅ Functionally present, but Hermes-managed, not a repo file |
-| `init.sh` | — | ❌ Not present — no bootstrap script; Hermes starts from the desktop app |
-| `session-handoff.md` | session compaction summary | ✅ Functionally present |
-| `clean-state-checklist.md` | — | ❌ Not present |
-| `evaluator-rubric.md` | — | ❌ Not present |
+| Tutorial file              | Serendipity equivalent              | Status                                                                  |
+|----------------------------|-------------------------------------|-------------------------------------------------------------------------|
+| `AGENTS.md` / `CLAUDE.md`  | `.hermes.md`                        | ✅ Exists — repo-level instructions                                      |
+| `feature_list.json`        | —                                   | ❌ Not present — work is tracked via git commits + session context       |
+| `claude-progress.md`       | session compaction + session_search | ✅ Functionally present, but Hermes-managed, not a repo file             |
+| `init.sh`                  | —                                   | ❌ Not present — no bootstrap script; Hermes starts from the desktop app |
+| `session-handoff.md`       | session compaction summary          | ✅ Functionally present                                                  |
+| `clean-state-checklist.md` | —                                   | ❌ Not present                                                           |
+| `evaluator-rubric.md`      | —                                   | ❌ Not present                                                           |
 
 The gaps are intentional or incidental:
 
@@ -183,12 +197,12 @@ The main thing the tutorial's lens surfaces as a gap: Serendipity does not have 
 
 ### Files Referenced
 
-- `/Users/rob/workspace/serendipity/.hermes.md` — repo-level instructions (root)
-- `/Users/rob/workspace/serendipity/.knowledge/` — canonical project knowledge (Open Knowledge Format monorepo)
-- `/Users/rob/workspace/serendipity/.continuerc` — Ollama model config for the Mac Mini
-- `/Users/rob/workspace/serendipity/.continue/rules/serendipity-versions.md` — version guidance for local models
+- `.hermes.md` — repo-level instructions (root)
+- `.knowledge/` — canonical project knowledge (Open Knowledge Format monorepo)
+- `.continuerc` — Ollama model config for the Mac Mini
+- `.continue/rules/serendipity-versions.md` — version guidance for local models
 - Hermes memory — persistent cross-session facts (profile-level, not repo files)
-- Hermes skills — on-demand specialised workflows (app-level, not repo files)
+- Hermes skills — on-demand specialised workflows (profile-level and, when the repo is trusted, project-local under `.agents/skills/`)
 
 ### Harness Engineering
 
