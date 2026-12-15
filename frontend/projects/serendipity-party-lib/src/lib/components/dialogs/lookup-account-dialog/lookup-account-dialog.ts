@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
-  selector: 'lib-lookup-account-dialog',
+  selector: 'lookup-account-dialog',
   imports: [],
   templateUrl: './lookup-account-dialog.html',
   changeDetection: ChangeDetectionStrategy.Eager,

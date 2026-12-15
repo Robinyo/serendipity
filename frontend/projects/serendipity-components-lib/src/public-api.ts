@@ -17,15 +17,13 @@ export { ActivityBar } from'./lib/components/activity-bar/activity-bar';
 export { CommandBar } from'./lib/components/command-bar/command-bar';
 export { AlertDialog } from './lib/components/dialogs/alert-dialog/alert-dialog';
 export { ConfirmDialog } from './lib/components/dialogs/confirm-dialog/confirm-dialog';
+export { FinancialStatementDialog } from './lib/components/dialogs/financial-statement-dialog/financial-statement-dialog';
 export { Placeholder } from './lib/components/placeholder/placeholder';
 export { SnackBar } from './lib/components/snack-bar/snack-bar';
-
 export { Spreadsheet } from './lib/components/spreadsheet/spreadsheet';
+
+export { DialogService } from './lib/services/dialogs/dialog';
 
 // Use "export type" for interfaces to let isolatedModules compile them correctly
 export type { ColumnDef } from './lib/models/models';
-
-
-
-// TODO
-// export { DialogService } from './lib/services/dialogs/dialog';
+export type { FinancialStatementDialogData } from './lib/components/dialogs/financial-statement-dialog/financial-statement-dialog';

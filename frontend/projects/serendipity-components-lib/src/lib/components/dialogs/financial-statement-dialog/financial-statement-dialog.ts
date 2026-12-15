@@ -1,0 +1,77 @@
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle, MAT_DIALOG_DATA } from '@angular/material/dialog';
+
+import { Spreadsheet } from '../../spreadsheet/spreadsheet';
+
+export interface FinancialStatementDialogData {
+  statementType: 'Statement of Profit or Loss' | 'Statement of Financial Position' | 'Statement of Changes in Equity' | 'Statement of Cash Flows';
+  financialYear: string;
+  description: string;
+}
+
+@Component({
+  selector: "financial-statement-dialog",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true,
+  imports: [
+    MatButtonModule,
+    MatDialogTitle,
+    MatDialogContent,
+    MatDialogActions,
+    Spreadsheet
+  ],
+  template: `
+
+    <div class="statement-dialog__header">
+      <h2 mat-dialog-title class="statement-dialog__title">{{ data.statementType }}</h2>
+      <p class="statement-dialog__subtitle">{{ data.financialYear }}</p>
+    </div>
+
+    <mat-dialog-content class="dialog-content">
+      <spreadsheet></spreadsheet>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+      <button mat-button
+              cdkFocusInitial
+              color="accent"
+              (click)="onClose()">
+        {{ closeButton }}
+      </button>
+    </mat-dialog-actions>
+
+  `,
+  styles: `
+
+    .statement-dialog__header {
+      padding: 24px 24px 0;
+    }
+
+    /* Override default mat-dialog-title bottom margin so subtitle sits close underneath */
+    .statement-dialog__title {
+      margin: 0;
+      padding: 0;
+    }
+
+    .statement-dialog__subtitle {
+      margin: 4px 0 0;
+      font: var(--mat-sys-body-medium);
+      color: var(--mat-sys-on-surface-variant);
+    }
+
+  `
+})
+export class FinancialStatementDialog {
+
+  data = inject<FinancialStatementDialogData>(MAT_DIALOG_DATA);
+
+  public closeButton = 'CLOSE';
+
+  constructor(private dialogRef: MatDialogRef<FinancialStatementDialog>) {}
+
+  public onClose(): void {
+    this.dialogRef.close();
+  }
+
+}

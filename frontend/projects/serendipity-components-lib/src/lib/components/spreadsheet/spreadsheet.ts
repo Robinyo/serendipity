@@ -8,13 +8,17 @@ import {
 
 @Component({
   selector: 'spreadsheet',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true,
   imports: [HotTableComponent, HotTableModule],
   template: `
+
       <hot-table [data]="data" [settings]="gridSettings" />
+
   `,
-  standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush
-  // styleUrl: './spreadsheet.scss'
+  styles: `
+
+  `
 })
 export class Spreadsheet {
 

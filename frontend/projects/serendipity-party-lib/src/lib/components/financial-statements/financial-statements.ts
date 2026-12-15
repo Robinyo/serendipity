@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatExpansionModule } from '@angular/material/expansion';
 
-import { ActionBar } from 'serendipity-components-lib';
+import { ActionBar, DialogService, FinancialStatementDialog, FinancialStatementDialogData } from 'serendipity-components-lib';
+import { LoggerService } from 'serendipity-utils-lib';
 
 export interface FinancialStatement {
   id: string;
@@ -34,31 +35,10 @@ export interface FinancialYearGroup {
 })
 export class FinancialStatements {
 
+  private dialogService: DialogService = inject(DialogService);
+  private logger: LoggerService = inject(LoggerService);
+
   readonly statements = signal<FinancialStatement[]>([
-    {
-      id: 'fy-2026-pl',
-      statementType: 'Statement of Profit or Loss',
-      financialYear: '30 June 2026',
-      description: 'Reports financial performance over the period.'
-    },
-    {
-      id: 'fy-2026-fp',
-      statementType: 'Statement of Financial Position',
-      financialYear: '30 June 2026',
-      description: 'Details assets, liabilities, and equity at the end of the reporting period.'
-    },
-    {
-      id: 'fy-2026-ce',
-      statementType: 'Statement of Changes in Equity',
-      financialYear: '30 June 2026',
-      description: 'Shows movements in share capital, reserves, and retained earnings during the reporting period.'
-    },
-    {
-      id: 'fy-2026-cf',
-      statementType: 'Statement of Cash Flows',
-      financialYear: '30 June 2026',
-      description: 'Categorises cash inflows and outflows into Operating, Investing, and Financing activities.'
-    },
     {
       id: 'fy-2025-pl',
       statementType: 'Statement of Profit or Loss',
@@ -81,6 +61,30 @@ export class FinancialStatements {
       id: 'fy-2025-cf',
       statementType: 'Statement of Cash Flows',
       financialYear: '30 June 2025',
+      description: 'Categorises cash inflows and outflows into Operating, Investing, and Financing activities.'
+    },
+    {
+      id: 'fy-2024-pl',
+      statementType: 'Statement of Profit or Loss',
+      financialYear: '30 June 2024',
+      description: 'Reports financial performance over the period.'
+    },
+    {
+      id: 'fy-2024-fp',
+      statementType: 'Statement of Financial Position',
+      financialYear: '30 June 2024',
+      description: 'Details assets, liabilities, and equity at the end of the reporting period.'
+    },
+    {
+      id: 'fy-2024-ce',
+      statementType: 'Statement of Changes in Equity',
+      financialYear: '30 June 2024',
+      description: 'Shows movements in share capital, reserves, and retained earnings during the reporting period.'
+    },
+    {
+      id: 'fy-2024-cf',
+      statementType: 'Statement of Cash Flows',
+      financialYear: '30 June 2024',
       description: 'Categorises cash inflows and outflows into Operating, Investing, and Financing activities.'
     }
   ]);
@@ -109,79 +113,28 @@ export class FinancialStatements {
 
   public onNew() {
 
-    // this.logger.info('Task Component: onTabChanged()');
+    this.logger.info('Financial Statement Component: onNew()');
 
-  }
-
-}
-
-/*
-
-import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
-
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-
-import { ActionBar } from 'serendipity-components-lib';
-
-export interface CardItem {
-  id: string;
-  title: string;
-  subtitle: string;
-  description: string;
-}
-
-@Component({
-  selector: "financial-statements",
-  imports: [
-    ActionBar,
-    MatButtonModule,
-    MatCardModule
-  ],
-  standalone: true,
-  templateUrl: "./financial-statements.html",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: "./financial-statements.scss",
-})
-export class FinancialStatements {
-
-  readonly items = signal<CardItem[]>([
-    {
-      id: '1',
-      title: 'Statement of Profit or Loss',
-      subtitle: '30 June 2025',
+    const statementData: FinancialStatementDialogData = {
+      statementType: 'Statement of Profit or Loss',
+      financialYear: 'June 2026',
       description: 'Reports financial performance over the period.',
-    },
-    {
-      id: '2',
-      title: 'Statement of Financial Position',
-      subtitle: '30 June 2025',
-      description: 'Details assets, liabilities, and equity at the end of the reporting period.',
-    },
-    {
-      id: '3',
-      title: 'Statement of Changes in Equity',
-      subtitle: '30 June 2025',
-      description: 'Shows movements in share capital, reserves, and retained earnings during the reporting period.',
-    },
-    {
-      id: '4',
-      title: 'Statement of Cash Flows',
-      subtitle: '30 June 2025',
-      description: 'Categorises cash inflows and outflows into Operating, Investing, and Financing activities.',
-    }
-  ]);
+    };
 
-  //
-  // Command events
-  //
+    const dialogRef = this.dialogService.open(FinancialStatementDialog, {
+      data: statementData,
+      width: '520px',
+      maxWidth: '95vw',
+    });
 
-  public onNew() {
+    dialogRef.afterClosed().subscribe(result => {
 
-    // this.logger.info('Task Component: onTabChanged()');
+      if (result) {
+        // super.refresh();
+      }
+
+    });
 
   }
 
 }
-
-*/
