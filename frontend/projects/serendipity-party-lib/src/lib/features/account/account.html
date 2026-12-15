@@ -31,7 +31,8 @@
       <button matIconButton
               aria-label="Deactivate Account button"
               class="md-command-bar-button"
-              (click)="onDeactivate()">
+              (click)="onDeactivate()"
+              [disabled]="true">
         <mat-icon class="material-icons"> visibility-off </mat-icon>
       </button>
 
@@ -78,7 +79,8 @@
       <button matButton="filled"
               aria-label="Deactivate Account button"
               class="md-command-bar-button"
-              (click)="onDeactivate()">
+              (click)="onDeactivate()"
+              [disabled]="true">
         <mat-icon class="material-icons"> visibility-off </mat-icon>
         DEACTIVATE
       </button>
@@ -218,7 +220,7 @@
 
             @if (viewMode === 'card') {
 
-              <spreadsheet></spreadsheet>
+              <financial-statements></financial-statements>
 
             }
 

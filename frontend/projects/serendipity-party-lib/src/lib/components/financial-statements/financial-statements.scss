@@ -1,0 +1,84 @@
+.statement-action-bar {
+  // padding-bottom: 16px;
+}
+.year-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 16px;
+}
+
+.year-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.year-section__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  padding-bottom: 8px;
+}
+
+.year-section__title {
+  margin: 0;
+  font: var(--mat-sys-title-large);
+  color: var(--mat-sys-on-surface);
+}
+
+.year-section__count {
+  font: var(--mat-sys-label-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.statement-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Collapse to 1 column on narrow screens or narrow side panels */
+@media (max-width: 600px) {
+  .statement-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.statement-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.statement-card__content {
+  flex: 1 1 auto;
+}
+
+/*
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 16px;
+  padding: 16px;
+  container-type: inline-size;
+}
+
+.grid-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.grid-card__body {
+  flex: 1 1 auto;
+}
+
+*/
+
+// When laying out Material Design 3 (mat-card) components in a grid with modern Angular, native CSS Grid
+// (display: grid) is generally preferred over mat-grid-list for standard card grids.
+// mat-grid-list enforces fixed row heights or aspect ratios (rowHeight), which can clip or awkwardly constrain
+// mat-card content when card text, badges, or action footers vary in height.
+// Native CSS Grid lets cards grow naturally with their content while keeping rows aligned.

@@ -79,9 +79,17 @@ Follow the steps in the [Get Started](https://robinyo.github.io/serendipity/docs
 
 ![Accounts](https://github.com/Robinyo/serendipity/blob/main/website/static/screen-shots/serendipity/accounts.png)
 
+![Account - Summary Information](https://github.com/Robinyo/serendipity/blob/main/website/static/screen-shots/serendipity/account-summary-information.png)
+
 **Contacts**
 
 ![Contacts](https://github.com/Robinyo/serendipity/blob/main/website/static/screen-shots/serendipity/contacts.png)
+
+![Contact - Summary Information](https://github.com/Robinyo/serendipity/blob/main/website/static/screen-shots/serendipity/contact-summary-information.png)
+
+**Financial Statements**
+
+![Financial Statements](https://github.com/Robinyo/serendipity/blob/main/website/static/screen-shots/serendipity/financial-statements.png)
 
 ## Web-based Tooling
 

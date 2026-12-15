@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AASB Financial Statements — Account View Mockup</title>
+
+<!-- Handsontable 18 (matches installed engine) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/handsontable@18.1.2/styles/handsontable.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/handsontable@18.1.2/styles/ht-theme-main.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ---- Serendipity design tokens (M3 / azure palette, rectangles) ---- */
+  :root{
+    --primary:#005cbb; --primary-hover:#004a9c; --primary-container:#d7e3ff;
+    --on-primary-container:#001b3f;
+    --surface:#ffffff; --surface-dim:#f8fafd; --background:#f7f9fc;
+    --text:#191c20; --text-muted:#5f6368;
+    --border:#c4c7d0; --border-soft:#e3e8ef;
+    --error:#ba1a1a; --error-container:#ffdad6; --on-error-container:#410002;
+    --success:#146c2e; --success-container:#c9ecd2; --on-success-container:#052109;
+    --section-bg:#eef2f8; --total-bg:#dcebff;
+    --radius:0px; /* Serendipity convention: rectangles only */
+    --font:'Open Sans',-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;border-radius:var(--radius);}
+  html,body{margin:0;padding:0;height:100%;}
+  body{font-family:var(--font);font-weight:400;color:var(--text);background:var(--background);font-size:14px;}
+
+  /* ---- App frame ---- */
+  .app{display:flex;flex-direction:column;height:100vh;min-height:640px;}
+  .topbar{display:flex;align-items:center;gap:16px;height:56px;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--border-soft);}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--primary);font-size:16px;}
+  .brand .dot{width:22px;height:22px;background:var(--primary);display:inline-block;}
+  .account-crumb{margin-left:auto;color:var(--text-muted);font-size:13px;}
+  .account-crumb b{color:var(--text);font-weight:600;}
+
+  .tabs{display:flex;gap:0;background:var(--surface);border-bottom:1px solid var(--border-soft);padding:0 20px;}
+  .tab{appearance:none;background:none;border:none;border-bottom:3px solid transparent;padding:14px 18px;font-family:var(--font);font-size:14px;color:var(--text-muted);cursor:pointer;font-weight:600;}
+  .tab.active{color:var(--primary);border-bottom-color:var(--primary);}
+  .tab:hover:not(.active){color:var(--text);}
+
+  .commandbar{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--border-soft);}
+  .commandbar .spacer{flex:1;}
+  .hint{color:var(--text-muted);font-size:12.5px;}
+
+  .content{flex:1;overflow:auto;padding:20px;}
+
+  /* ---- Buttons / controls ---- */
+  .btn{appearance:none;border:1px solid var(--border);background:var(--surface);color:var(--primary);font-family:var(--font);font-weight:600;font-size:14px;padding:9px 18px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;}
+  .btn:hover{background:#f2f6ff;}
+  .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff;}
+  .btn.primary:hover{background:var(--primary-hover);}
+  .btn.danger{color:var(--error);}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .btn .ic{font-size:16px;line-height:1;}
+
+  select,input[type=text]{font-family:var(--font);font-size:14px;padding:8px 10px;border:1px solid var(--border);background:var(--surface);color:var(--text);width:100%;}
+  select:focus,input:focus{outline:2px solid var(--primary);outline-offset:-1px;}
+  label{font-size:12.5px;font-weight:600;color:var(--text-muted);display:block;margin:0 0 6px;}
+
+  /* ---- Statement list ---- */
+  .list-head{display:flex;align-items:baseline;gap:12px;margin:0 0 4px;}
+  .list-head h2{margin:0;font-size:20px;font-weight:700;}
+  .list-sub{color:var(--text-muted);font-size:13px;margin:0 0 18px;}
+  .stmt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+  .stmt-card{background:var(--surface);border:1px solid var(--border-soft);padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:box-shadow .12s;}
+  .stmt-card:hover{box-shadow:0 1px 4px rgba(16,24,40,.12);border-color:var(--border);}
+  .stmt-card .type{font-weight:700;font-size:14.5px;}
+  .stmt-card .period{color:var(--text-muted);font-size:13px;}
+  .stmt-card .foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px;}
+  .chip{font-size:11.5px;font-weight:600;padding:3px 10px;border:1px solid transparent;}
+  .chip.ok{background:var(--success-container);color:var(--on-success-container);}
+  .chip.warn{background:#fff3cd;color:#664d03;}
+  .chip.draft{background:var(--primary-container);color:var(--on-primary-container);}
+  .empty{border:1px dashed var(--border);padding:40px;text-align:center;color:var(--text-muted);}
+
+  /* ---- Validation banner ---- */
+  .banner{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border:1px solid;margin:0 0 16px;font-size:13.5px;}
+  .banner .ic{font-size:18px;line-height:1.2;}
+  .banner.ok{background:var(--success-container);border-color:#9fd3ac;color:var(--on-success-container);}
+  .banner.err{background:var(--error-container);border-color:#ffb4ab;color:var(--on-error-container);}
+  .banner .detail{font-weight:400;opacity:.9;}
+  .banner ul{margin:6px 0 0;padding-left:18px;}
+
+  /* ---- Edit view ---- */
+  .edit-head{display:flex;align-items:flex-start;gap:16px;margin:0 0 14px;flex-wrap:wrap;}
+  .edit-head .titles h3{margin:0 0 4px;font-size:18px;font-weight:700;}
+  .edit-head .titles .meta{color:var(--text-muted);font-size:13px;}
+  .edit-head .spacer{flex:1;}
+  .segmented{display:inline-flex;border:1px solid var(--border);}
+  .segmented button{appearance:none;border:none;background:var(--surface);padding:8px 14px;font-family:var(--font);font-size:13px;font-weight:600;color:var(--text-muted);cursor:pointer;}
+  .segmented button.on{background:var(--primary-container);color:var(--on-primary-container);}
+  .grid-wrap{background:var(--surface);border:1px solid var(--border-soft);padding:0;}
+  #grid{min-height:420px;}
+  .actions{display:flex;gap:10px;margin-top:16px;justify-content:flex-end;}
+
+  /* ---- Dialog ---- */
+  .overlay{position:fixed;inset:0;background:rgba(16,24,40,.45);display:flex;align-items:center;justify-content:center;z-index:50;}
+  .dialog{background:var(--surface);width:440px;max-width:92vw;padding:24px;box-shadow:0 8px 30px rgba(0,0,0,.25);}
+  .dialog h3{margin:0 0 4px;font-size:18px;font-weight:700;}
+  .dialog .sub{color:var(--text-muted);font-size:13px;margin:0 0 18px;}
+  .field{margin-bottom:16px;}
+  .dialog .actions{margin-top:8px;}
+  .note{font-size:12px;color:var(--text-muted);margin-top:14px;line-height:1.5;}
+
+  /* ---- Handsontable overrides to match design system ---- */
+  .handsontable .htCore{font-family:var(--font);}
+  .ht-row-section td{background:var(--section-bg)!important;font-weight:700;color:var(--text);}
+  .ht-row-total td{background:var(--total-bg)!important;font-weight:700;border-top:1px solid var(--border);}
+  .ht-row-total td:first-child{padding-left:26px!important;}
+  .ht-right{text-align:right;}
+  .ht-notes{text-align:center;color:var(--text-muted);}
+  .hot-view.wt_placeholder{font-style:italic;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <span class="brand"><span class="dot"></span>Serendipity</span>
+    <span class="account-crumb">Accounts&nbsp;›&nbsp;<b id="crumbAccount">—</b></span>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab">Summary</button>
+    <button class="tab">Details</button>
+    <button class="tab active">Financial Statements</button>
+    <button class="tab">Activity</button>
+  </nav>
+
+  <div class="commandbar" id="commandbarList">
+    <button class="btn primary" id="btnNew"><span class="ic">＋</span>New Statement</button>
+    <span class="spacer"></span>
+    <span class="hint">Select a statement to edit, or create a new AASB template.</span>
+  </div>
+  <div class="commandbar" id="commandbarEdit" style="display:none">
+    <span class="hint">Right-click a row to insert or remove line items within a section.</span>
+    <span class="spacer"></span>
+    <span class="hint">Values are held as integer cents (AUD) — no floating-point drift.</span>
+  </div>
+
+  <main class="content">
+    <!-- LIST VIEW -->
+    <section id="listView">
+      <div class="list-head"><h2>Financial Statements</h2></div>
+      <p class="list-sub">Australian Accounting Standards (AASB/IFRS) · Financial year 1 July – 30 June · Amounts in AUD</p>
+      <div class="stmt-grid" id="stmtGrid"></div>
+      <div class="empty" id="emptyState" style="display:none">
+        No financial statements yet. Choose <b>New Statement</b> to start from a blank AASB template.
+      </div>
+    </section>
+
+    <!-- EDIT VIEW -->
+    <section id="editView" style="display:none">
+      <div class="edit-head">
+        <div class="titles">
+          <h3 id="editTitle">—</h3>
+          <div class="meta" id="editMeta">—</div>
+        </div>
+        <div class="spacer"></div>
+        <div class="segmented" title="Switch the grid between pre-filled sample figures and a blank AASB template">
+          <button id="segSample" class="on">Sample figures</button>
+          <button id="segBlank">Blank template</button>
+        </div>
+      </div>
+
+      <div class="banner" id="banner"></div>
+
+      <div class="grid-wrap">
+        <div id="grid" class="ht-theme-main"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="btnCancel">Cancel</button>
+        <button class="btn primary" id="btnSave"><span class="ic">✓</span>Save Statement</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- NEW STATEMENT DIALOG -->
+<div class="overlay" id="overlay" style="display:none">
+  <div class="dialog">
+    <h3>New Financial Statement</h3>
+    <p class="sub">Pick an AASB statement type and reporting period. A pre-structured template loads ready for data entry.</p>
+    <div class="field">
+      <label for="dlgType">Statement type</label>
+      <select id="dlgType"></select>
+    </div>
+    <div class="field">
+      <label for="dlgFy">Reporting period (Australian FY)</label>
+      <select id="dlgFy"></select>
+    </div>
+    <div class="field">
+      <label for="dlgCompare">Comparative period</label>
+      <select id="dlgCompare"></select>
+    </div>
+    <div class="actions">
+      <button class="btn" id="dlgCancel">Cancel</button>
+      <button class="btn primary" id="dlgCreate">Create Statement</button>
+    </div>
+    <p class="note">Comparative columns follow standard AASB presentation (current FY alongside the prior comparative FY). An optional Notes reference column is included.</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/handsontable@18.1.2/dist/handsontable.full.min.js"></script>
+<script>
+/* =========================================================================
+   AASB Financial Statements — interactive UI mockup
+   Scope: look & feel + keyboard-entry ergonomics only. No persistence.
+   ========================================================================= */
+
+/* ---------- Australian financial-year helpers (1 Jul – 30 Jun) ---------- */
+function fyStartYear(fyLabel){ return parseInt(fyLabel.replace('FY',''),10) - 1; } // FY2026 = 1 Jul 2025 – 30 Jun 2026
+function fyRange(fyLabel){ const s=fyStartYear(fyLabel); return `${1} ${s} – ${30} ${s+1}`; }
+function currentAustralianFY(now){ // FY labelled by ending year
+  const y = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear()-1; // month 6 = July
+  return 'FY' + (y+1);
+}
+function fyOptions(){ const cur = parseInt(currentAustralianFY(new Date()).replace('FY',''),10); const out=[]; for(let y=cur-4;y<=cur+1;y++) out.push('FY'+y); return out; }
+
+/* ---------- Integer-cents money helpers (no floating point) ---------- */
+function toCents(dollars){ return Math.round(Number(dollars)*100); }
+function fromCents(c){ return c/100; }
+function fmtCents(c){
+  if(c==null) return '';
+  const neg = c<0; const v = Math.abs(c);
+  const dollars = Math.floor(v/100), cents = String(v%100).padStart(2,'0');
+  const d = dollars.toLocaleString('en-AU');
+  return (neg?'(':'') + d + '.' + cents + (neg?')':'');
+}
+function parseToCents(str){
+  if(str==null || String(str).trim()==='') return null;
+  let s = String(str).trim(); let neg=false;
+  if(/^\(.*\)$/.test(s)){ neg=true; s=s.slice(1,-1); }
+  s = s.replace(/[$,\s]/g,'');
+  if(s.startsWith('-')){ neg=!neg; s=s.slice(1); }
+  if(!/^\d+(\.\d{1,2})?$/.test(s)) return NaN;
+  const [d,c='0']=s.split('.'); const cents=(c+'00').slice(0,2);
+  let v = parseInt(d,10)*100 + parseInt(cents,10);
+  return neg? -v : v;
+}
+
+/* ---------- Statement templates ---------- */
+/* Block kinds: section | row (editable) | total (read-only, calculated)
+   `calc` receives a getter g(rowId, col) returning cents. */
+const TEMPLATES = {
+  'balance-sheet': {
+    name:'Statement of Financial Position (Balance Sheet)',
+    short:'Balance Sheet',
+    valueCols:[{key:'current',label:'Current FY'},{key:'comparative',label:'Comparative FY'}],
+    blocks:[
+      {type:'section',title:'Current Assets'},
+      {type:'row',id:'cash',label:'Cash and cash equivalents'},
+      {type:'row',id:'receivables',label:'Trade and other receivables'},
+      {type:'row',id:'inventory',label:'Inventory'},
+      {type:'row',id:'otherCA',label:'Other current assets'},
+      {type:'total',id:'totalCA',label:'Total Current Assets',calc:g=>g('cash')+g('receivables')+g('inventory')+g('otherCA')},
+      {type:'section',title:'Non-Current Assets'},
+      {type:'row',id:'ppe',label:'Property, plant and equipment'},
+      {type:'row',id:'intangibles',label:'Intangible assets'},
+      {type:'row',id:'investments',label:'Investments'},
+      {type:'total',id:'totalNCA',label:'Total Non-Current Assets',calc:g=>g('ppe')+g('intangibles')+g('investments')},
+      {type:'total',id:'totalAssets',label:'Total Assets',calc:g=>g('totalCA')+g('totalNCA')},
+      {type:'section',title:'Current Liabilities'},
+      {type:'row',id:'payables',label:'Trade and other payables'},
+      {type:'row',id:'borrowingsCL',label:'Borrowings'},
+      {type:'row',id:'provisionsCL',label:'Provisions'},
+      {type:'total',id:'totalCL',label:'Total Current Liabilities',calc:g=>g('payables')+g('borrowingsCL')+g('provisionsCL')},
+      {type:'section',title:'Non-Current Liabilities'},
+      {type:'row',id:'borrowingsNCL',label:'Borrowings'},
+      {type:'row',id:'provisionsNCL',label:'Provisions'},
+      {type:'total',id:'totalNCL',label:'Total Non-Current Liabilities',calc:g=>g('borrowingsNCL')+g('provisionsNCL')},
+      {type:'total',id:'totalLiabilities',label:'Total Liabilities',calc:g=>g('totalCL')+g('totalNCL')},
+      {type:'section',title:'Equity'},
+      {type:'row',id:'issuedCapital',label:'Issued capital'},
+      {type:'row',id:'reserves',label:'Reserves'},
+      {type:'row',id:'retainedEarnings',label:'Retained earnings'},
+      {type:'total',id:'totalEquity',label:'Total Equity',calc:g=>g('issuedCapital')+g('reserves')+g('retainedEarnings')},
+      {type:'total',id:'netAssets',label:'Net Assets',calc:g=>g('totalAssets')-g('totalLiabilities')}
+    ],
+    sample:{
+      current:{cash:24560000,receivables:31245000,inventory:19875000,otherCA:4520000,ppe:125000000,intangibles:8500000,investments:6000000,payables:18730000,borrowingsCL:9500000,provisionsCL:4250000,borrowingsNCL:45000000,provisionsNCL:7500000,issuedCapital:100000000,reserves:4520000,retainedEarnings:30200000},
+      comparative:{cash:14410000,receivables:28000000,inventory:17500000,otherCA:3790000,ppe:110000000,intangibles:9500000,investments:5510000,payables:16500000,borrowingsCL:11000000,provisionsCL:3875000,borrowingsNCL:31300000,provisionsNCL:7000000,issuedCapital:100000000,reserves:3290000,retainedEarnings:15745000}
+    },
+    validate(st){
+      const issues=[]; const g=(id,c)=>valOf(st,id,c);
+      const ta=g('totalAssets','current'), tl=g('totalLiabilities','current'), te=g('totalEquity','current');
+      if(ta!==null&&tl!==null&&te!==null&&ta!==tl+te){
+        issues.push(`Accounting identity violated: Total Assets (${fmtCents(ta)}) ≠ Total Liabilities + Equity (${fmtCents(tl+te)}). Difference ${fmtCents(ta-(tl+te))}.`);
+      }
+      return issues;
+    }
+  },
+
+  'profit-loss': {
+    name:'Statement of Profit or Loss and Other Comprehensive Income',
+    short:'Profit or Loss & OCI',
+    valueCols:[{key:'current',label:'Current FY'},{key:'comparative',label:'Comparative FY'}],
+    blocks:[
+      {type:'section',title:'Revenue'},
+      {type:'row',id:'revenue',label:'Revenue from continuing operations'},
+      {type:'section',title:'Cost of Sales'},
+      {type:'row',id:'costOfSales',label:'Cost of sales'},
+      {type:'total',id:'grossProfit',label:'Gross Profit',calc:g=>g('revenue')-g('costOfSales')},
+      {type:'section',title:'Operating Expenses'},
+      {type:'row',id:'employeeBenefits',label:'Employee benefits expense'},
+      {type:'row',id:'depreciation',label:'Depreciation and amortisation'},
+      {type:'row',id:'otherExpenses',label:'Other expenses'},
+      {type:'total',id:'ebit',label:'EBIT (Operating Profit)',calc:g=>g('grossProfit')-g('employeeBenefits')-g('depreciation')-g('otherExpenses')},
+      {type:'section',title:'Finance Costs'},
+      {type:'row',id:'financeCosts',label:'Finance costs'},
+      {type:'total',id:'profitBeforeTax',label:'Profit before tax',calc:g=>g('ebit')-g('financeCosts')},
+      {type:'section',title:'Tax'},
+      {type:'row',id:'taxExpense',label:'Income tax expense'},
+      {type:'total',id:'netProfit',label:'Net Profit / (Loss) for the period',calc:g=>g('profitBeforeTax')-g('taxExpense')},
+      {type:'section',title:'Other Comprehensive Income'},
+      {type:'row',id:'ociItems',label:'Items that may be reclassified to profit or loss'},
+      {type:'total',id:'totalComprehensiveIncome',label:'Total Comprehensive Income',calc:g=>g('netProfit')+g('ociItems')}
+    ],
+    sample:{
+      current:{revenue:185000000,costOfSales:98000000,employeeBenefits:42000000,depreciation:9500000,otherExpenses:13000000,financeCosts:1850000,taxExpense:6195000,ociItems:1230000},
+      comparative:{revenue:162000000,costOfSales:89000000,employeeBenefits:38000000,depreciation:8800000,otherExpenses:11500000,financeCosts:2100000,taxExpense:3780000,ociItems:950000}
+    },
+    validate(){ return []; }
+  },
+
+  'cash-flows': {
+    name:'Statement of Cash Flows',
+    short:'Cash Flows',
+    valueCols:[{key:'current',label:'Current FY'},{key:'comparative',label:'Comparative FY'}],
+    blocks:[
+      {type:'section',title:'Cash Flows from Operating Activities'},
+      {type:'row',id:'receiptsFromCustomers',label:'Receipts from customers'},
+      {type:'row',id:'paymentsToSuppliers',label:'Payments to suppliers and employees'},
+      {type:'row',id:'interestPaid',label:'Interest paid'},
+      {type:'row',id:'taxPaid',label:'Taxes paid'},
+      {type:'total',id:'netOperating',label:'Net Cash from Operating Activities',calc:g=>g('receiptsFromCustomers')+g('paymentsToSuppliers')+g('interestPaid')+g('taxPaid')},
+      {type:'section',title:'Cash Flows from Investing Activities'},
+      {type:'row',id:'paymentsForPpe',label:'Payments for property, plant and equipment'},
+      {type:'row',id:'proceedsFromSale',label:'Proceeds from sale of assets'},
+      {type:'total',id:'netInvesting',label:'Net Cash from Investing Activities',calc:g=>g('paymentsForPpe')+g('proceedsFromSale')},
+      {type:'section',title:'Cash Flows from Financing Activities'},
+      {type:'row',id:'proceedsFromBorrowings',label:'Proceeds from borrowings'},
+      {type:'row',id:'repaymentsOfBorrowings',label:'Repayments of borrowings'},
+      {type:'total',id:'netFinancing',label:'Net Cash from Financing Activities',calc:g=>g('proceedsFromBorrowings')+g('repaymentsOfBorrowings')},
+      {type:'total',id:'netChange',label:'Net Increase / (Decrease) in Cash',calc:g=>g('netOperating')+g('netInvesting')+g('netFinancing')},
+      {type:'section',title:'Cash Position'},
+      {type:'row',id:'openingCash',label:'Opening cash and cash equivalents'},
+      {type:'total',id:'closingCash',label:'Closing cash and cash equivalents',calc:g=>g('netChange')+g('openingCash')}
+    ],
+    sample:{
+      current:{receiptsFromCustomers:182000000,paymentsToSuppliers:-156000000,interestPaid:-1850000,taxPaid:-5500000,paymentsForPpe:-12000000,proceedsFromSale:1500000,proceedsFromBorrowings:10000000,repaymentsOfBorrowings:-8000000,openingCash:14410000},
+      comparative:{receiptsFromCustomers:158000000,paymentsToSuppliers:-139000000,interestPaid:-2100000,taxPaid:-4200000,paymentsForPpe:-9500000,proceedsFromSale:0,proceedsFromBorrowings:15000000,repaymentsOfBorrowings:-6000000,openingCash:-13900000}
+    },
+    validate(){ return []; }
+  },
+
+  'changes-in-equity': {
+    name:'Statement of Changes in Equity',
+    short:'Changes in Equity',
+    matrix:true,
+    valueCols:[{key:'issuedCapital',label:'Issued Capital'},{key:'reserves',label:'Reserves'},{key:'retainedEarnings',label:'Retained Earnings'},{key:'total',label:'Total'}],
+    blocks:[
+      {type:'row',id:'opening',label:'Balance at start of period',preset:{issuedCapital:100000000,reserves:3290000,retainedEarnings:15745000}},
+      {type:'row',id:'profit',label:'Profit for the period'},
+      {type:'row',id:'oci',label:'Other comprehensive income'},
+      {type:'row',id:'dividends',label:'Dividends paid'},
+      {type:'total',id:'closing',label:'Balance at end of period',calc:g=>({
+        issuedCapital:g('opening','issuedCapital')+g('profit','issuedCapital')+g('oci','issuedCapital')+g('dividends','issuedCapital'),
+        reserves:g('opening','reserves')+g('profit','reserves')+g('oci','reserves')+g('dividends','reserves'),
+        retainedEarnings:g('opening','retainedEarnings')+g('profit','retainedEarnings')+g('oci','retainedEarnings')+g('dividends','retainedEarnings')
+      })}
+    ],
+    sample:{
+      current:{profit:{retainedEarnings:14455000},oci:{reserves:1230000},dividends:{}}
+    },
+    validate(){ return []; }
+  }
+};
+
+/* ---------- State ---------- */
+let statements = [];      // saved statements (in-memory only)
+let editing = null;       // { templateId, fy, comparativeFy, rows:{id:{col:cents}}, mode:'sample'|'blank' }
+let hot = null;
+let rowMeta = [];         // parallel to grid rows: {kind, id, title?}
+let guard = false;        // recursion guard for total updates
+
+const $ = id => document.getElementById(id);
+const crumbAccount = 'Southern Cross Trading Pty Ltd';
+$('crumbAccount').textContent = crumbAccount;
+
+/* ---------- Value access helpers ---------- */
+function valOf(st,id,col){
+  if(st.rows && st.rows[id] && st.rows[id][col]!=null) return st.rows[id][col];
+  const tpl=TEMPLATES[st.templateId];
+  if(st.mode==='sample' && tpl.sample){
+    const s=tpl.sample[st.fyKey]||tpl.sample.current||{};
+    if(s[id]!=null) return s[id];
+  }
+  return null;
+}
+
+/* ---------- Build grid data from a statement ---------- */
+function buildGridData(st){
+  const tpl=TEMPLATES[st.templateId];
+  const data=[]; rowMeta=[];
+  const cols=['label','notes'].concat(tpl.valueCols.map(c=>c.key));
+  for(const b of tpl.blocks){
+    if(b.type==='section'){
+      data.push([b.title,'',...tpl.valueCols.map(()=>'')]);
+      rowMeta.push({kind:'section',title:b.title});
+    } else {
+      const line=[b.label, b.notes||''];
+      if(tpl.matrix){
+        // matrix template: values per component column
+        const vals={};
+        for(const vc of tpl.valueCols){ if(vc.key==='total') continue; vals[vc.key]=valOf(st,b.id,vc.key); }
+        for(const vc of tpl.valueCols){
+          if(vc.key==='total'){ line.push(fmtCents(matrixTotal(st,b,vals))); }
+          else line.push(fmtCents(vals[vc.key]));
+        }
+      } else {
+        for(const vc of tpl.valueCols){
+          let v;
+          if(b.type==='total'){ v=calcTotal(st,b,vc.key); }
+          else v=valOf(st,b.id,vc.key);
+          line.push(fmtCents(v));
+        }
+      }
+      data.push(line);
+      rowMeta.push({kind:b.type,id:b.id});
+    }
+  }
+  return data;
+}
+function matrixTotal(st,b,vals){
+  let sum=null;
+  for(const k in vals){ if(vals[k]!=null) sum=(sum||0)+vals[k]; }
+  return sum;
+}
+function calcTotal(st,b,col){
+  const tpl=TEMPLATES[st.templateId];
+  const g=(id,c)=>{ 
+    if(tpl.matrix){ return valOf(st,id,c); }
+    return valOf(st,id,c||col);
+  };
+  // totals may reference other totals; resolve recursively with cache
+  const cache={};
+  function resolve(id){
+    if(cache[id]!=null) return cache[id];
+    const blk=tpl.blocks.find(x=>x.id===id);
+    let v;
+    if(blk && blk.type==='total'){
+      v = tpl.matrix ? blk.calc(makeGetter(id)) : blk.calc(g);
+    } else {
+      v = valOf(st,id,col);
+    }
+    cache[id]=v; return v;
+  }
+  function makeGetter(selfId){
+    return (id,c)=>{
+      const blk=tpl.blocks.find(x=>x.id===id);
+      if(blk && blk.type==='total'){
+        const sub = blk.calc(makeGetter(id));
+        return (c && typeof sub==='object') ? (sub[c]||0) : (sub||0);
+      }
+      return valOf(st,id,c)||0;
+    };
+  }
+  if(tpl.matrix){
+    const sub=b.calc(makeGetter(b.id));
+    return sub[col]||0;
+  }
+  return b.calc(g);
+}
+
+/* ---------- Handsontable setup ---------- */
+function columnHeaders(st){
+  const tpl=TEMPLATES[st.templateId];
+  const heads=[tpl.matrix?'Particulars':'Line Item'];
+  if(!tpl.matrix) heads.push('Notes');
+  for(const vc of tpl.valueCols){
+    if(!tpl.matrix && (vc.key==='current'||vc.key==='comparative')){
+      heads.push(vc.key==='current'? st.fy : st.comparativeFy);
+    } else heads.push(vc.label);
+  }
+  return heads;
+}
+function columnsConfig(st){
+  const tpl=TEMPLATES[st.templateId];
+  const cols=[];
+  cols.push({type:'text',width:tpl.matrix?260:340,readOnly:true,className:'htLeft'});
+  if(!tpl.matrix) cols.push({type:'text',width:80,className:'htNotes'});
+  for(const vc of tpl.valueCols){
+    const isCalc = tpl.matrix ? vc.key==='total' : false;
+    cols.push({
+      type: tpl.matrix ? 'text' : 'text',
+      width:150,
+      renderer:(instance,td,row,prop,value,widgetType)=>{
+        // right-align + accounting styling handled via className below
+        const html=document.createElement('div');
+        html.textContent = value==null?'':value;
+        html.style.textAlign='right';
+        html.style.padding='0 10px';
+        html.style.fontVariantNumeric='tabular-nums';
+        td.empty? (td.innerHTML='') : null;
+        return html;
+      }
+    });
+  }
+  return cols;
+}
+function cellMeta(row,col){
+  const meta=rowMeta[row];
+  const tpl=TEMPLATES[editing.templateId];
+  const isLabelCol = col===0;
+  const isNotesCol = !tpl.matrix && col===1;
+  const base={};
+  if(meta.kind==='section'){
+    base.readOnly=true; base.className=(base.className||'')+' ht-row-section';
+    if(!isLabelCol) base.renderer=undefined;
+  } else if(meta.kind==='total'){
+    base.readOnly=true; base.className=(base.className||'')+' ht-row-total';
+  } else {
+    // editable row
+    if(isLabelCol) base.readOnly=true;
+    if(isNotesCol) base.className='htNotes';
+  }
+  return base;
+}
+
+function initGrid(){
+  const st=editing;
+  const container=$('grid');
+  container.innerHTML='';
+  const data=buildGridData(st);
+  hot=new Handsontable(container,{
+    data:data,
+    colHeaders:columnHeaders(st),
+    rowHeaders:false,
+    stretchH:'all',
+    themeName:'main',
+    columns:columnsConfig(st),
+    cells:cellMeta,
+    className:'htCenter',
+    columnSorting:false,
+    manualRowMove:true,
+    contextMenu:['row_above','row_below','remove_row'],
+    afterChange:handleChange,
+    viewportColumnRenderingOffset:50
+  });
+  updateBanner();
+}
+
+/* ---------- Editing / recalculation ---------- */
+function handleChange(changes,source){
+  if(guard||!changes) return;
+  const st=editing; const tpl=TEMPLATES[st.templateId];
+  for(const [row,prop,newValue,oldValue] of changes){
+    if(source!=='edit'&&source!=='autofill') continue;
+    const meta=rowMeta[row];
+    if(meta.kind!=='row') continue;
+    if(prop==null) continue;
+    // prop is a column index; map to value column key
+    const colKey = valueColKeyForProp(prop);
+    if(colKey==null) continue;
+    const cents=parseToCents(newValue);
+    if(Number.isNaN(cents)){
+      // invalid numeric entry — flag it, keep old value on screen
+      hot.setDataAtRowProp(row,prop,oldValue,'validate');
+      continue;
+    }
+    if(!st.rows[meta.id]) st.rows[meta.id]={};
+    st.rows[meta.id][colKey]=cents;
+  }
+  recalcAndRefresh();
+  updateBanner();
+}
+function valueColKeyForProp(prop){
+  const tpl=TEMPLATES[editing.templateId];
+  const idx = prop; // columns: 0=label,(1=notes),2..=value cols
+  const offset = tpl.matrix?1:2;
+  const vi = idx-offset;
+  if(vi<0) return null;
+  return tpl.valueCols[vi]?tpl.valueCols[vi].key:null;
+}
+function recalcAndRefresh(){
+  guard=true;
+  const data=buildGridData(editing);
+  hot.updateData(data,false,false);
+  // reapply read-only styling after data refresh
+  hot.render();
+  guard=false;
+}
+
+/* ---------- Validation banner ---------- */
+function updateBanner(){
+  const st=editing; const tpl=TEMPLATES[st.templateId];
+  const banner=$('banner');
+  let issues=[];
+  if(typeof tpl.validate==='function') issues=tpl.validate(st)||[];
+  if(issues.length){
+    banner.className='banner err';
+    banner.innerHTML='<span class="ic">⚠</span><div><b>Validation issues — statement will not save.</b><ul>'+issues.map(i=>'<li>'+i+'</li>').join('')+'</ul></div>';
+  } else {
+    let detail='';
+    if(st.templateId==='balance-sheet'){
+      const g=(id)=>valOf(st,id,'current');
+      detail=`Total Assets ${fmtCents(g('totalAssets'))} = Total Liabilities + Equity ${fmtCents((g('totalLiabilities')||0)+(g('totalEquity')||0))} ✓`;
+    }
+    banner.className='banner ok';
+    banner.innerHTML='<span class="ic">✓</span><div><b>Statement is valid and ready to save.</b>'+(detail?`<div class="detail">${detail}</div>`:'')+'</div>';
+  }
+  $('btnSave').disabled = issues.length>0;
+}
+
+/* ---------- Views ---------- */
+function showList(){
+  $('listView').style.display=''; $('editView').style.display='none';
+  $('commandbarList').style.display=''; $('commandbarEdit').style.display='none';
+  renderList();
+}
+function showEdit(){
+  $('listView').style.display='none'; $('editView').style.display='';
+  $('commandbarList').style.display='none'; $('commandbarEdit').style.display='';
+  initGrid();
+}
+function renderList(){
+  const grid=$('stmtGrid'); grid.innerHTML='';
+  $('emptyState').style.display = statements.length? 'none':'';
+  statements.forEach((st,i)=>{
+    const tpl=TEMPLATES[st.templateId];
+    const card=document.createElement('div'); card.className='stmt-card';
+    card.innerHTML=`
+      <div class="type">${tpl.short}</div>
+      <div class="period">${st.fy} · comparative ${st.comparativeFy}</div>
+      <div class="foot"><span class="chip draft">${st.mode==='sample'?'Sample':'Blank'}</span><span class="chip ok">Balanced ✓</span></div>`;
+    card.addEventListener('click',()=>openEdit(i));
+    grid.appendChild(card);
+  });
+}
+
+/* ---------- New statement dialog ---------- */
+function openDialog(){
+  const typeSel=$('dlgType'); typeSel.innerHTML='';
+  for(const key in TEMPLATES){
+    const o=document.createElement('option'); o.value=key; o.textContent=TEMPLATES[key].name; typeSel.appendChild(o);
+  }
+  const fys=fyOptions();
+  const fySel=$('dlgFy'), cmpSel=$('dlgCompare');
+  fySel.innerHTML=''; cmpSel.innerHTML='';
+  const curFY=currentAustralianFY(new Date());
+  fys.forEach(f=>{ fySel.appendChild(new Option(f, f)); cmpSel.appendChild(new Option(f, f)); });
+  fySel.value = fys.includes(curFY)? curFY : fys[fys.length-1];
+  const idx=fys.indexOf(fySel.value); cmpSel.value = idx>0? fys[idx-1] : fys[0];
+  $('overlay').style.display='flex';
+}
+function closeDialog(){ $('overlay').style.display='none'; }
+function createStatement(){
+  const templateId=$('dlgType').value, fy=$('dlgFy').value, cmp=$('dlgCompare').value;
+  editing={templateId,fy,comparativeFy:cmp,rows:{},mode:'sample'};
+  closeDialog(); showEdit();
+}
+
+/* ---------- Open existing for edit ---------- */
+function openEdit(i){
+  const st=statements[i];
+  editing={templateId:st.templateId,fy:st.fy,comparativeFy:st.comparativeFy,rows:JSON.parse(JSON.stringify(st.rows||{})),mode:st.mode||'sample'};
+  showEdit();
+}
+
+/* ---------- Save / cancel ---------- */
+function saveStatement(){
+  statements.push({templateId:editing.templateId,fy:editing.fy,comparativeFy:editing.comparativeFy,rows:JSON.parse(JSON.stringify(editing.rows||{})),mode:editing.mode});
+  editing=null; showList();
+}
+function cancelEdit(){ editing=null; showList(); }
+
+/* ---------- Sample / blank toggle ---------- */
+function setMode(mode){
+  if(!editing) return;
+  editing.mode=mode; editing.rows={};
+  $('segSample').classList.toggle('on',mode==='sample');
+  $('segBlank').classList.toggle('on',mode==='blank');
+  recalcAndRefresh(); updateBanner();
+}
+
+/* ---------- Wire up ---------- */
+$('btnNew').addEventListener('click',openDialog);
+$('dlgCancel').addEventListener('click',closeDialog);
+$('dlgCreate').addEventListener('click',createStatement);
+$('btnSave').addEventListener('click',saveStatement);
+$('btnCancel').addEventListener('click',cancelEdit);
+$('segSample').addEventListener('click',()=>setMode('sample'));
+$('segBlank').addEventListener('click',()=>setMode('blank'));
+$('overlay').addEventListener('click',e=>{ if(e.target===$('overlay')) closeDialog(); });
+
+/* ---------- Seed the list with two sample statements ---------- */
+(function seed(){
+  const curFY=currentAustralianFY(new Date());
+  const fys=fyOptions(); const idx=fys.indexOf(curFY);
+  const prev= idx>0? fys[idx-1] : fys[0];
+  statements.push({templateId:'balance-sheet',fy:curFY,comparativeFy:prev,rows:{},mode:'sample'});
+  statements.push({templateId:'profit-loss',fy:curFY,comparativeFy:prev,rows:{},mode:'sample'});
+})();
+showList();
+</script>
+</body>
+</html>
