@@ -12,8 +12,11 @@
 </action-bar>
 
 <mat-accordion class="year-accordion" multi>
+
   @for (group of groupedStatements(); track group.financialYear) {
+
     <mat-expansion-panel [expanded]="group.isMostRecent">
+
       <mat-expansion-panel-header>
         <mat-panel-title>{{ group.financialYear }}</mat-panel-title>
         <mat-panel-description>
@@ -39,6 +42,9 @@
           </mat-card>
         }
       </div>
+
     </mat-expansion-panel>
+
   }
+
 </mat-accordion>

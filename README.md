@@ -91,6 +91,8 @@ Follow the steps in the [Get Started](https://robinyo.github.io/serendipity/docs
 
 ![Financial Statements](https://github.com/Robinyo/serendipity/blob/main/website/static/screen-shots/serendipity/financial-statements.png)
 
+![Financial Statements](https://github.com/Robinyo/serendipity/blob/main/website/static/screen-shots/serendipity/profit-or-loss-statement.png)
+
 ## Web-based Tooling
 
 Serendipity uses [form-js](https://bpmn.io/) to render forms and [bpmn-js](https://bpmn.io/) to display BPMN 2.0 diagrams.

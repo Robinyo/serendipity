@@ -1,6 +1,8 @@
 .statement-action-bar {
-  // padding-bottom: 16px;
+  display: block;
+  margin-bottom: 24px;
 }
+
 .year-groups {
   display: flex;
   flex-direction: column;
@@ -55,27 +57,6 @@
 .statement-card__content {
   flex: 1 1 auto;
 }
-
-/*
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-  gap: 16px;
-  padding: 16px;
-  container-type: inline-size;
-}
-
-.grid-card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.grid-card__body {
-  flex: 1 1 auto;
-}
-
-*/
 
 // When laying out Material Design 3 (mat-card) components in a grid with modern Angular, native CSS Grid
 // (display: grid) is generally preferred over mat-grid-list for standard card grids.

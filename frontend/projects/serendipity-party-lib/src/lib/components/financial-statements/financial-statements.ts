@@ -123,7 +123,7 @@ export class FinancialStatements {
 
     const dialogRef = this.dialogService.open(FinancialStatementDialog, {
       data: statementData,
-      width: '520px',
+      width: '1000px',
       maxWidth: '95vw',
     });
 

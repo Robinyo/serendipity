@@ -29,7 +29,7 @@ export interface FinancialStatementDialogData {
     </div>
 
     <mat-dialog-content class="dialog-content">
-      <spreadsheet></spreadsheet>
+      <spreadsheet [statementType]="data.statementType"></spreadsheet>
     </mat-dialog-content>
 
     <mat-dialog-actions align="end">
