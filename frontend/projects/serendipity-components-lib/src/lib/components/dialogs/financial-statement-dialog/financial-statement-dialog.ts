@@ -6,7 +6,7 @@ import { Spreadsheet } from '../../spreadsheet/spreadsheet';
 
 export interface FinancialStatementDialogData {
   statementType: 'Statement of Profit or Loss' | 'Statement of Financial Position' | 'Statement of Changes in Equity' | 'Statement of Cash Flows';
-  financialYear: string;
+  yearEnded: number;
   description: string;
 }
 
@@ -25,11 +25,18 @@ export interface FinancialStatementDialogData {
 
     <div class="statement-dialog__header">
       <h2 mat-dialog-title class="statement-dialog__title">{{ data.statementType }}</h2>
-      <p class="statement-dialog__subtitle">{{ data.financialYear }}</p>
+      <p class="statement-dialog__subtitle">
+        For the year ended 30 June {{ data.yearEnded }}
+      </p>
+
     </div>
 
     <mat-dialog-content class="dialog-content">
-      <spreadsheet [statementType]="data.statementType"></spreadsheet>
+      <spreadsheet [statementType]="data.statementType"
+                   [yearEnded]="data.yearEnded"
+                   [hideSource]="true"
+                   [hideNotes]="true">
+      </spreadsheet>
     </mat-dialog-content>
 
     <mat-dialog-actions align="end">

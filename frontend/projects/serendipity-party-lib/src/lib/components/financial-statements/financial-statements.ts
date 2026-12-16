@@ -10,12 +10,12 @@ import { LoggerService } from 'serendipity-utils-lib';
 export interface FinancialStatement {
   id: string;
   statementType: 'Statement of Profit or Loss' | 'Statement of Financial Position' | 'Statement of Changes in Equity' | 'Statement of Cash Flows';
-  financialYear: string;
+  yearEnded: number;
   description: string;
 }
 
 export interface FinancialYearGroup {
-  financialYear: string;
+  yearEnded: number;
   isMostRecent: boolean;
   statements: FinancialStatement[];
 }
@@ -42,66 +42,66 @@ export class FinancialStatements {
     {
       id: 'fy-2025-pl',
       statementType: 'Statement of Profit or Loss',
-      financialYear: '30 June 2025',
+      yearEnded: 2025,
       description: 'Reports financial performance over the period.'
     },
     {
       id: 'fy-2025-fp',
       statementType: 'Statement of Financial Position',
-      financialYear: '30 June 2025',
+      yearEnded: 2025,
       description: 'Details assets, liabilities, and equity at the end of the reporting period.'
     },
     {
       id: 'fy-2025-ce',
       statementType: 'Statement of Changes in Equity',
-      financialYear: '30 June 2025',
+      yearEnded: 2025,
       description: 'Shows movements in share capital, reserves, and retained earnings during the reporting period.'
     },
     {
       id: 'fy-2025-cf',
       statementType: 'Statement of Cash Flows',
-      financialYear: '30 June 2025',
+      yearEnded: 2025,
       description: 'Categorises cash inflows and outflows into Operating, Investing, and Financing activities.'
     },
     {
       id: 'fy-2024-pl',
       statementType: 'Statement of Profit or Loss',
-      financialYear: '30 June 2024',
+      yearEnded: 2024,
       description: 'Reports financial performance over the period.'
     },
     {
       id: 'fy-2024-fp',
       statementType: 'Statement of Financial Position',
-      financialYear: '30 June 2024',
+      yearEnded: 2024,
       description: 'Details assets, liabilities, and equity at the end of the reporting period.'
     },
     {
       id: 'fy-2024-ce',
       statementType: 'Statement of Changes in Equity',
-      financialYear: '30 June 2024',
+      yearEnded: 2024,
       description: 'Shows movements in share capital, reserves, and retained earnings during the reporting period.'
     },
     {
       id: 'fy-2024-cf',
       statementType: 'Statement of Cash Flows',
-      financialYear: '30 June 2024',
+      yearEnded: 2024,
       description: 'Categorises cash inflows and outflows into Operating, Investing, and Financing activities.'
     }
   ]);
 
   readonly groupedStatements = computed<FinancialYearGroup[]>(() => {
-    const map = new Map<string, FinancialStatement[]>();
+    const map = new Map<number, FinancialStatement[]>();
 
     for (const item of this.statements()) {
-      const list = map.get(item.financialYear) ?? [];
+      const list = map.get(item.yearEnded) ?? [];
       list.push(item);
-      map.set(item.financialYear, list);
+      map.set(item.yearEnded, list);
     }
 
     return Array.from(map.entries())
-      .sort(([a], [b]) => b.localeCompare(a))
-      .map(([financialYear, items], index) => ({
-        financialYear,
+      .sort(([a], [b]) => b - a)
+      .map(([yearEnded, items], index) => ({
+        yearEnded,
         isMostRecent: index === 0,
         statements: items,
       }));
@@ -117,13 +117,13 @@ export class FinancialStatements {
 
     const statementData: FinancialStatementDialogData = {
       statementType: 'Statement of Profit or Loss',
-      financialYear: 'June 2026',
+      yearEnded: 2026,
       description: 'Reports financial performance over the period.',
     };
 
     const dialogRef = this.dialogService.open(FinancialStatementDialog, {
       data: statementData,
-      width: '1000px',
+      width: '710px',  // '1000px'
       maxWidth: '95vw',
     });
 

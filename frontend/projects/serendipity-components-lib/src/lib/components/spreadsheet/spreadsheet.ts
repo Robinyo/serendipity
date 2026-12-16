@@ -19,29 +19,29 @@ interface ProfitOrLossRowDef {
   aasbRef: string;
   label: string;
   notes: string;
-  fy2026: number | string;
-  fy2025: number | string;
+  currentYearVal: number | string;
+  priorYearVal: number | string;
 }
 
 const PROFIT_OR_LOSS_ROWS: ProfitOrLossRowDef[] = [
-  { kind: 'section', aasbRef: '', label: 'Continuing operations', notes: '', fy2026: '', fy2025: '' },
-  { kind: 'item', aasbRef: 'AASB 1060:52(a)', label: 'Revenue', notes: '4', fy2026: 0, fy2025: 0 },
-  { kind: 'item', aasbRef: '', label: 'Investment income', notes: '5', fy2026: 0, fy2025: 0 },
-  { kind: 'item', aasbRef: '', label: 'Other gains and losses', notes: '6', fy2026: 0, fy2025: 0 },
-  { kind: 'item', aasbRef: 'AASB 1060:52(c)', label: 'Share of profits of associates and joint ventures', notes: '', fy2026: 0, fy2025: 0 },
-  { kind: 'item', aasbRef: 'AASB 1060:58(a)', label: 'Changes in inventories of finished goods and work in progress', notes: '', fy2026: 0, fy2025: 0 },
-  { kind: 'item', aasbRef: 'AASB 1060:58(a)', label: 'Raw materials and consumables used', notes: '', fy2026: 0, fy2025: 0 },
-  { kind: 'item', aasbRef: 'AASB 1060:58(a)', label: 'Depreciation and amortisation expenses', notes: '', fy2026: 0, fy2025: 0 },
-  { kind: 'item', aasbRef: 'AASB 1060:58(a)', label: 'Employee benefits expense', notes: '', fy2026: 0, fy2025: 0 },
-  { kind: 'item', aasbRef: 'AASB 1060:52(b)', label: 'Finance costs', notes: '5', fy2026: 0, fy2025: 0 },
-  { kind: 'item', aasbRef: 'AASB 1060:58(a)', label: 'Consulting expense', notes: '', fy2026: 0, fy2025: 0 },
-  { kind: 'item', aasbRef: 'AASB 1060:58(a)', label: 'Other expenses', notes: '', fy2026: 0, fy2025: 0 },
-  { kind: 'subtotal', aasbRef: '', label: 'Profit before tax', notes: '', fy2026: '=SUM(D2:D12)', fy2025: '=SUM(E2:E12)' },
-  { kind: 'item', aasbRef: 'AASB 1060:52(d)\nAASB 112:77', label: 'Income tax expense', notes: '7', fy2026: 0, fy2025: 0 },
-  { kind: 'subtotal', aasbRef: '', label: 'Profit for the year from continuing operations', notes: '', fy2026: '=D13-D14', fy2025: '=E13-E14' },
-  { kind: 'section', aasbRef: 'AASB 5:33A', label: 'Discontinued operations', notes: '', fy2026: '', fy2025: '' },
-  { kind: 'item', aasbRef: 'AASB 1060:52(e)', label: 'Profit (loss) for the year from discontinued operations', notes: '8', fy2026: 0, fy2025: 0 },
-  { kind: 'total', aasbRef: 'AASB 1060:52(f)', label: 'PROFIT (LOSS) FOR THE YEAR', notes: '', fy2026: '=D15+D17', fy2025: '=E15+E17' },
+  { kind: 'section', aasbRef: '', label: 'Continuing operations', notes: '', currentYearVal: '', priorYearVal: '' },
+  { kind: 'item', aasbRef: 'AASB 1060:52(a)', label: 'Revenue', notes: '4', currentYearVal: 0, priorYearVal: 0 },
+  { kind: 'item', aasbRef: '', label: 'Investment income', notes: '5', currentYearVal: 0, priorYearVal: 0 },
+  { kind: 'item', aasbRef: '', label: 'Other gains and losses', notes: '6', currentYearVal: 0, priorYearVal: 0 },
+  { kind: 'item', aasbRef: 'AASB 1060:52(c)', label: 'Share of profits of associates and joint ventures', notes: '', currentYearVal: 0, priorYearVal: 0 },
+  { kind: 'item', aasbRef: 'AASB 1060:58(a)', label: 'Changes in inventories of finished goods and work in progress', notes: '', currentYearVal: 0, priorYearVal: 0 },
+  { kind: 'item', aasbRef: 'AASB 1060:58(a)', label: 'Raw materials and consumables used', notes: '', currentYearVal: 0, priorYearVal: 0 },
+  { kind: 'item', aasbRef: 'AASB 1060:58(a)', label: 'Depreciation and amortisation expenses', notes: '', currentYearVal: 0, priorYearVal: 0 },
+  { kind: 'item', aasbRef: 'AASB 1060:58(a)', label: 'Employee benefits expense', notes: '', currentYearVal: 0, priorYearVal: 0 },
+  { kind: 'item', aasbRef: 'AASB 1060:52(b)', label: 'Finance costs', notes: '5', currentYearVal: 0, priorYearVal: 0 },
+  { kind: 'item', aasbRef: 'AASB 1060:58(a)', label: 'Consulting expense', notes: '', currentYearVal: 0, priorYearVal: 0 },
+  { kind: 'item', aasbRef: 'AASB 1060:58(a)', label: 'Other expenses', notes: '', currentYearVal: 0, priorYearVal: 0 },
+  { kind: 'subtotal', aasbRef: '', label: 'Profit before tax', notes: '', currentYearVal: '=SUM(D2:D12)', priorYearVal: '=SUM(E2:E12)' },
+  { kind: 'item', aasbRef: 'AASB 1060:52(d)\nAASB 112:77', label: 'Income tax expense', notes: '7', currentYearVal: 0, priorYearVal: 0 },
+  { kind: 'subtotal', aasbRef: '', label: 'Profit for the year from continuing operations', notes: '', currentYearVal: '=D13-D14', priorYearVal: '=E13-E14' },
+  { kind: 'section', aasbRef: 'AASB 5:33A', label: 'Discontinued operations', notes: '', currentYearVal: '', priorYearVal: '' },
+  { kind: 'item', aasbRef: 'AASB 1060:52(e)', label: 'Profit (loss) for the year from discontinued operations', notes: '8', currentYearVal: 0, priorYearVal: 0 },
+  { kind: 'total', aasbRef: 'AASB 1060:52(f)', label: 'PROFIT (LOSS) FOR THE YEAR', notes: '', currentYearVal: '=D15+D17', priorYearVal: '=E15+E17' },
 ];
 
 @Component({
@@ -91,6 +91,19 @@ const PROFIT_OR_LOSS_ROWS: ProfitOrLossRowDef[] = [
 })
 export class Spreadsheet {
   readonly statementType = input<StatementType>('Statement of Profit or Loss');
+  readonly yearEnded = input<number>(2026);
+  readonly hideSource = input<boolean>(false);
+  readonly hideNotes = input<boolean>(false);
+
+  private readonly priorYearEnded = computed<number>(() => this.yearEnded() - 1);
+
+  private readonly currentYearHeader = computed<string>(
+    () => `Year ended<br>30/6/${this.yearEnded()}<br>$'000`
+  );
+
+  private readonly priorYearHeader = computed<string>(
+    () => `Year ended<br>30/6/${this.priorYearEnded()}<br>$'000<br>(restated*)`
+  );
 
   readonly sheetData = computed<(string | number)[][]>(() => {
     switch (this.statementType()) {
@@ -99,15 +112,28 @@ export class Spreadsheet {
           r.aasbRef,
           r.label,
           r.notes,
-          r.fy2026,
-          r.fy2025,
+          r.currentYearVal,
+          r.priorYearVal,
         ]);
       default:
         return [
-          ['AASB Ref', 'Line Item', 'Notes', "Year ended 30/06/2026 ($'000)", "Year ended 30/06/2025 ($'000) (restated*)"],
+          [
+            'AASB Ref',
+            'Line Item',
+            'Notes',
+            `Year ended 30/6/${this.yearEnded()} ($'000)`,
+            `Year ended 30/6/${this.priorYearEnded()} ($'000) (restated*)`,
+          ],
           ['', `${this.statementType()} template pending`, '', 0, 0],
         ];
     }
+  });
+
+  private readonly hiddenColumnIndices = computed<number[]>(() => {
+    const hidden: number[] = [];
+    if (this.hideSource()) hidden.push(0);
+    if (this.hideNotes()) hidden.push(2);
+    return hidden;
   });
 
   readonly gridSettings = computed<GridSettings>(() => {
@@ -131,8 +157,8 @@ export class Spreadsheet {
         'Source',
         '',
         'Notes',
-        "Year ended<br>30/06/2026<br>$'000",
-        "Year ended<br>30/06/2025<br>$'000<br>(restated*)",
+        this.currentYearHeader(),
+        this.priorYearHeader(),
       ],
       rowHeaders: false,
       height: 'auto',
@@ -140,6 +166,9 @@ export class Spreadsheet {
       autoWrapCol: true,
       formulas: {
         engine: HyperFormula,
+      },
+      hiddenColumns: {
+        columns: this.hiddenColumnIndices(),
       },
       colWidths: [140, 360, 70, 145, 155],
       columns: [

@@ -1,5 +1,3 @@
-<!-- Action Bar -->
-
 <action-bar class="statement-action-bar">
 
   <button matButton="filled"
@@ -13,12 +11,14 @@
 
 <mat-accordion class="year-accordion" multi>
 
-  @for (group of groupedStatements(); track group.financialYear) {
+  @for (group of groupedStatements(); track group.yearEnded) {
 
     <mat-expansion-panel [expanded]="group.isMostRecent">
 
       <mat-expansion-panel-header>
-        <mat-panel-title>{{ group.financialYear }}</mat-panel-title>
+        <mat-panel-title>
+          For the year ended 30 June {{ group.yearEnded }}
+        </mat-panel-title>
         <mat-panel-description>
           {{ group.statements.length }} financial statements
         </mat-panel-description>
@@ -29,7 +29,9 @@
           <mat-card appearance="outlined" class="statement-card">
             <mat-card-header>
               <mat-card-title>{{ statement.statementType }}</mat-card-title>
-              <mat-card-subtitle>{{ statement.financialYear }}</mat-card-subtitle>
+              <mat-card-subtitle>
+                For the year ended 30 June {{ statement.yearEnded }}
+              </mat-card-subtitle>
             </mat-card-header>
 
             <mat-card-content class="statement-card__content">
