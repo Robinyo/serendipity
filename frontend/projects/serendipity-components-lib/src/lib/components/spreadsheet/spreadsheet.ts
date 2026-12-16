@@ -4,6 +4,7 @@ import {
   HotTableComponent,
   HotTableModule,
 } from '@handsontable/angular-wrapper';
+import { HyperFormula } from 'hyperformula';
 
 export type StatementType =
   | 'Statement of Profit or Loss'
@@ -137,7 +138,9 @@ export class Spreadsheet {
       height: 'auto',
       autoWrapRow: true,
       autoWrapCol: true,
-      formulas: true,
+      formulas: {
+        engine: HyperFormula,
+      },
       colWidths: [140, 360, 70, 145, 155],
       columns: [
         { type: 'text', className: 'htLeft fs-aasb' },
