@@ -67,6 +67,14 @@ export interface FinancialStatementDialogData {
       color: var(--mat-sys-on-surface-variant);
     }
 
+    .dialog-content {
+      overflow: auto;
+    }
+
+    spreadsheet {
+      display: inline-block;
+    }
+
   `
 })
 export class FinancialStatementDialog {

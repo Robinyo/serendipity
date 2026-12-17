@@ -136,6 +136,19 @@ export class Spreadsheet {
     return hidden;
   });
 
+  // private readonly baseColWidths = [140, 360, 70, 145, 155];
+  private readonly baseColWidths = [0, 360, 0, 145, 155];
+
+  readonly effectiveColWidths = computed<number[]>(() =>
+    this.baseColWidths.map((w, idx) =>
+      this.hiddenColumnIndices().includes(idx) ? 0 : w
+    )
+  );
+
+  readonly gridContentWidth = computed<number>(() =>
+    this.effectiveColWidths().reduce((sum, w) => sum + w, 0)
+  );
+
   readonly gridSettings = computed<GridSettings>(() => {
     if (this.statementType() !== 'Statement of Profit or Loss') {
       return {
@@ -170,7 +183,8 @@ export class Spreadsheet {
       hiddenColumns: {
         columns: this.hiddenColumnIndices(),
       },
-      colWidths: [140, 360, 70, 145, 155],
+      autoColumnSize: true,
+      colWidths: this.effectiveColWidths(),
       columns: [
         { type: 'text', className: 'htLeft fs-aasb' },
         { type: 'text', className: 'htLeft' },

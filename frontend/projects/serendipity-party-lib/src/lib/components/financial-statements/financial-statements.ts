@@ -115,16 +115,26 @@ export class FinancialStatements {
 
     this.logger.info('Financial Statement Component: onNew()');
 
+    // private readonly baseColWidths = [140, 360, 70, 145, 155];
+
+    const visibleGridWidth =
+      (0) +  // Source - Hidden column
+      360 +
+      (0) +  // Notes - Hidden column
+      145 +
+      155;
+
     const statementData: FinancialStatementDialogData = {
       statementType: 'Statement of Profit or Loss',
       yearEnded: 2026,
-      description: 'Reports financial performance over the period.',
+      description: 'Reports financial performance over the period.'
     };
 
     const dialogRef = this.dialogService.open(FinancialStatementDialog, {
       data: statementData,
-      width: '710px',  // '1000px'
+      width: `${visibleGridWidth + 48}px`,
       maxWidth: '95vw',
+      maxHeight: '90vh'
     });
 
     dialogRef.afterClosed().subscribe(result => {
