@@ -91,7 +91,13 @@ Follow the steps in the [Get Started](https://robinyo.github.io/serendipity/docs
 
 ![Financial Statements](https://github.com/Robinyo/serendipity/blob/main/website/static/screen-shots/serendipity/financial-statements.png)
 
-![Financial Statements](https://github.com/Robinyo/serendipity/blob/main/website/static/screen-shots/serendipity/profit-or-loss-statement.png)
+![Create Financial Statement](https://github.com/Robinyo/serendipity/blob/main/website/static/screen-shots/serendipity/create-financial-statement.png)
+
+![Financial Statement](https://github.com/Robinyo/serendipity/blob/main/website/static/screen-shots/serendipity/statement-of-profit-or-loss.png)
+
+![Financial Statement](https://github.com/Robinyo/serendipity/blob/main/website/static/screen-shots/serendipity/statement-of-financial-position.png)
+
+![Financial Statement](https://github.com/Robinyo/serendipity/blob/main/website/static/screen-shots/serendipity/statement-of-changes-in-equity.png)
 
 ## Web-based Tooling
 
