@@ -30,7 +30,7 @@ function createNumericColumn(): ColumnDef {
   } as ColumnDef;
 }
 
-type RowKind = 'section' | 'item' | 'subtotal' | 'total';
+type RowKind = 'section' | 'item' | 'subtotal' | 'opening' | 'balance' | 'total';
 
 interface StatementRowDef {
   kind: RowKind;
@@ -218,9 +218,6 @@ function buildFinancialPositionRows(): StatementRowDef[] {
 }
 
 function buildChangesInEquityRows(yearEnded: number): StatementRowDef[] {
-  // Two comparative periods:
-  // Period 1 (prior comparative): 1 July (yearEnded - 2) -> 30 June (yearEnded - 1)
-  // Period 2 (current reporting period): 1 July (yearEnded - 1) -> 30 June (yearEnded)
   const yMinus2 = yearEnded - 2;
   const yMinus1 = yearEnded - 1;
   const yCurrent = yearEnded;
@@ -232,22 +229,19 @@ function buildChangesInEquityRows(yearEnded: number): StatementRowDef[] {
     return r1(rows.length - 1);
   };
 
-  // Columns in Statement of Changes in Equity:
-  // D (col 3) = Share capital, E (col 4) = Hedging reserve, F (col 5) = Retained earnings, G (col 6) = Total
   const rowTotalFormula = (r: number) => `=SUM(D${r}:F${r})`;
 
   // --- Comparative Period 1 ---
   const open1Row = push({
-    kind: 'subtotal',
+    kind: 'opening',
     aasbRef: 'AASB1060(61)(c)',
     label: `Balance at 1 July ${yMinus2}`,
     notes: '5-7',
     col3: 0,
     col4: 0,
     col5: 0,
-    col6: `=SUM(D${r1(rows.length)}:F${r1(rows.length)})`,
+    col6: '',
   });
-  // Fix open1Row's own row reference cleanly
   rows[open1Row - 1].col6 = rowTotalFormula(open1Row);
 
   const profit1Row = push({
@@ -322,7 +316,7 @@ function buildChangesInEquityRows(yearEnded: number): StatementRowDef[] {
   rows[div1Row - 1].col6 = rowTotalFormula(div1Row);
 
   const close1Row = push({
-    kind: 'total',
+    kind: 'balance',
     aasbRef: 'AASB1060(61)(c)',
     label: `Balance at 30 June ${yMinus1}`,
     notes: '',
@@ -478,9 +472,17 @@ const FINANCIAL_POSITION_ROWS: StatementRowDef[] = buildFinancialPositionRows();
       font-size: 12px;
     }
 
-    /* Section & subtotal rows */
+    /* Section, opening balance, balance & subtotal rows */
     :host ::ng-deep .fs-section {
       font-weight: 600;
+    }
+
+    :host ::ng-deep .fs-opening {
+      font-weight: 700;
+    }
+
+    :host ::ng-deep .fs-balance {
+      font-weight: 700;
     }
 
     :host ::ng-deep .fs-subtotal {
@@ -581,9 +583,7 @@ export class AasbFinancialStatement {
   });
 
   private readonly baseColWidths = computed<number[]>(() =>
-    this.isChangesInEquity()
-      ? [0, 420, 0, 125, 125, 130, 130]
-      : [0, 420, 0, 145, 155]
+    getBaseColumnWidths(this.statementType())
   );
 
   readonly effectiveColWidths = computed<number[]>(() =>
@@ -623,7 +623,7 @@ export class AasbFinancialStatement {
         "Share<br>capital<br>$'000",
         "Hedging<br>reserve<br>$'000",
         "Retained<br>earnings<br>$'000",
-        "Total<br>$'000",
+        "Total<br>equity<br>$'000",
       ]
       : [
         'Source',
@@ -677,17 +677,26 @@ export class AasbFinancialStatement {
 
         if (col === 1) {
           if (kind === 'section') classes.push('fs-section');
+          if (kind === 'opening') classes.push('fs-opening');
+          if (kind === 'balance') classes.push('fs-balance');
           if (kind === 'subtotal') classes.push('fs-subtotal');
           if (kind === 'total') classes.push('fs-total');
         }
 
         const isAmountCol = col >= firstAmountCol && col <= lastAmountCol;
         if (isAmountCol) {
+          if (kind === 'opening') classes.push('fs-opening');
+          if (kind === 'balance') classes.push('fs-balance', 'fs-underline-double');
           if (kind === 'subtotal') classes.push('fs-subtotal', 'fs-underline-single');
           if (kind === 'total') classes.push('fs-total', 'fs-underline-double');
         }
 
-        const isSummaryOrSectionRow = kind === 'section' || kind === 'subtotal' || kind === 'total';
+        const isSummaryOrSectionRow =
+          kind === 'section' ||
+          kind === 'opening' ||
+          kind === 'balance' ||
+          kind === 'subtotal' ||
+          kind === 'total';
         const cellProps: { className?: string; readOnly?: boolean } = {};
 
         if (classes.length) {
