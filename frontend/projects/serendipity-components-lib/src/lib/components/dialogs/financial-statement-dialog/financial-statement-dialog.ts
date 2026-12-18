@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle, MAT_DIALOG_DATA } from '@angular/material/dialog';
 
-import { Spreadsheet } from '../../spreadsheet/spreadsheet';
+import { AasbFinancialStatement } from '../../financial-statement/aasb-financial-statement';
 
 export interface FinancialStatementDialogData {
   statementType: 'Statement of Profit or Loss' | 'Statement of Financial Position' | 'Statement of Changes in Equity' | 'Statement of Cash Flows';
@@ -19,7 +19,7 @@ export interface FinancialStatementDialogData {
     MatDialogTitle,
     MatDialogContent,
     MatDialogActions,
-    Spreadsheet
+    AasbFinancialStatement
   ],
   template: `
 
@@ -32,11 +32,11 @@ export interface FinancialStatementDialogData {
     </div>
 
     <mat-dialog-content class="dialog-content">
-      <spreadsheet [statementType]="data.statementType"
+      <aasb-financial-statement [statementType]="data.statementType"
                    [yearEnded]="data.yearEnded"
                    [hideSource]="true"
                    [hideNotes]="true">
-      </spreadsheet>
+      </aasb-financial-statement>
     </mat-dialog-content>
 
     <mat-dialog-actions align="end">

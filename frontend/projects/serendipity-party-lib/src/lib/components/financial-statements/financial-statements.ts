@@ -4,7 +4,16 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatExpansionModule } from '@angular/material/expansion';
 
-import { ActionBar, DialogService, FinancialStatementDialog, FinancialStatementDialogData } from 'serendipity-components-lib';
+import { ActionBar, DialogService } from 'serendipity-components-lib';
+import {
+  CreateFinancialStatementDialog,
+  CreateFinancialStatementDialogData,
+  CreateFinancialStatementResult,
+  FinancialStatementDialog,
+  FinancialStatementDialogData,
+  StatementType,
+  getBaseColumnWidths
+} from 'serendipity-components-lib';
 import { LoggerService } from 'serendipity-utils-lib';
 
 export interface FinancialStatement {
@@ -111,40 +120,165 @@ export class FinancialStatements {
   // Command events
   //
 
-  public onNew() {
+  public onCreate() {
+    this.logger.info('Financial Statement Component: onCreate()');
 
-    this.logger.info('Financial Statement Component: onNew()');
-
-    // private readonly baseColWidths = [140, 360, 70, 145, 155];
-
-    const visibleGridWidth =
-      (0) +  // Source - Hidden column
-      360 +
-      (0) +  // Notes - Hidden column
-      145 +
-      155;
-
-    const statementData: FinancialStatementDialogData = {
-      statementType: 'Statement of Profit or Loss',
-      yearEnded: 2026,
-      description: 'Reports financial performance over the period.'
-    };
-
-    const dialogRef = this.dialogService.open(FinancialStatementDialog, {
-      data: statementData,
-      width: `${visibleGridWidth + 48}px`,
+    const createDialogRef = this.dialogService.open(CreateFinancialStatementDialog, {
+      data: {
+        defaultStatementType: 'Statement of Profit or Loss',
+        defaultYearEnded: 2026,
+      } satisfies CreateFinancialStatementDialogData,
+      width: '460px',
       maxWidth: '95vw',
-      maxHeight: '90vh'
     });
 
-    dialogRef.afterClosed().subscribe(result => {
-
-      if (result) {
-        // super.refresh();
+    createDialogRef.afterClosed().subscribe((result?: CreateFinancialStatementResult) => {
+      if (!result) {
+        return;
       }
+
+      const hideSource = true;
+      const hideNotes = true;
+      const hiddenIndices = new Set<number>([
+        ...(hideSource ? [0] : []),
+        ...(hideNotes ? [2] : []),
+      ]);
+
+      const visibleGridWidth = getBaseColumnWidths(result.statementType).reduce(
+        (sum, width, index) => (hiddenIndices.has(index) ? sum : sum + width),
+        0
+      );
+
+      const statementData: FinancialStatementDialogData = {
+        statementType: result.statementType,
+        yearEnded: result.yearEnded,
+        description: this.getDefaultDescription(result.statementType),
+      };
+
+      const dialogRef = this.dialogService.open(FinancialStatementDialog, {
+        data: statementData,
+        width: `${visibleGridWidth + 48}px`,
+        maxWidth: '95vw',
+        maxHeight: '90vh',
+      });
+    });
+  }
+
+  private getDefaultDescription(statementType: StatementType): string {
+    switch (statementType) {
+      case 'Statement of Profit or Loss':
+        return 'Reports financial performance over the period.';
+      case 'Statement of Financial Position':
+        return 'Details assets, liabilities, and equity at the end of the reporting period.';
+      case 'Statement of Changes in Equity':
+        return 'Shows movements in share capital, reserves, and retained earnings during the reporting period.';
+      case 'Statement of Cash Flows':
+        return 'Categorises cash inflows and outflows into Operating, Investing, and Financing activities.';
+    }
+  }
+
+}
+
+/*
+
+  public onCreate() {
+
+    this.logger.info('Financial Statement Component: onCreate()');
+
+    const createDialogRef = this.dialogService.open(CreateFinancialStatementDialog, {
+      data: {
+        defaultStatementType: 'Statement of Profit or Loss',
+        defaultYearEnded: 2026,
+      } satisfies CreateFinancialStatementDialogData,
+      width: '460px',
+      maxWidth: '95vw',
+    });
+
+    createDialogRef.afterClosed().subscribe((result?: CreateFinancialStatementResult) => {
+
+      if (!result) {
+        return;
+      }
+
+      // private readonly baseColWidths = [140, 460, 70, 145, 155];
+
+      const visibleGridWidth =
+        (0) +  // Source - Hidden column
+        420 +
+        (0) +  // Notes - Hidden column
+        145 +
+        155;
+
+      const statementData: FinancialStatementDialogData = {
+        // id: crypto.randomUUID(),
+        statementType: result.statementType,
+        yearEnded: result.yearEnded,
+        description: this.getDefaultDescription(result.statementType)
+      };
+
+      const dialogRef = this.dialogService.open(FinancialStatementDialog, {
+        data: statementData,
+        width: `${visibleGridWidth + 48}px`,
+        maxWidth: '95vw',
+        maxHeight: '90vh'
+      });
 
     });
 
   }
 
-}
+*/
+
+/*
+
+// private readonly baseColWidths = [140, 360, 70, 145, 155];
+
+const visibleGridWidth =
+  (0) +  // Source - Hidden column
+  360 +
+  (0) +  // Notes - Hidden column
+  145 +
+  155;
+
+const statementData: FinancialStatementDialogData = {
+  statementType: 'Statement of Profit or Loss',
+  yearEnded: 2026,
+  description: 'Reports financial performance over the period.'
+};
+
+const dialogRef = this.dialogService.open(FinancialStatementDialog, {
+  data: statementData,
+  width: `${visibleGridWidth + 48}px`,
+  maxWidth: '95vw',
+  maxHeight: '90vh'
+});
+
+dialogRef.afterClosed().subscribe(result => {
+
+  if (result) {
+    // super.refresh();
+  }
+
+});
+
+*/
+
+/*
+
+    createDialogRef.afterClosed().subscribe((result?: CreateFinancialStatementResult) => {
+      if (!result) {
+        return;
+      }
+
+      const newStatement: FinancialStatement = {
+        id: crypto.randomUUID(),
+        statementType: result.statementType,
+        yearEnded: result.yearEnded,
+        description: this.getDefaultDescription(result.statementType),
+      };
+
+      this.statements.update((current) => [newStatement, ...current]);
+    });
+
+
+*/
