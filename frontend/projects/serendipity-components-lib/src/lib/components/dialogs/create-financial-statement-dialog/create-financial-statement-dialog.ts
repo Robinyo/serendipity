@@ -12,11 +12,7 @@ import {
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 
-export type StatementType =
-  | 'Statement of Profit or Loss'
-  | 'Statement of Financial Position'
-  | 'Statement of Changes in Equity'
-  | 'Statement of Cash Flows';
+import { StatementType } from '../../financial-statement/statement-types';
 
 export type ReportingYearEnd = number;
 
@@ -42,7 +38,6 @@ export function getReportingYearEnds(
   referenceDate: Date = new Date(),
   count = 4
 ): ReportingYearEnd[] {
-  // const baseYear = referenceDate.getFullYear();
   const baseYear =
     referenceDate.getMonth() < 7
       ? referenceDate.getFullYear() -1
@@ -158,12 +153,3 @@ export class CreateFinancialStatementDialog {
     this.dialogRef.close(result);
   }
 }
-
-/*
-
-  // const baseYear =
-  //   referenceDate.getMonth() >= 6 // July (month index 6) through December
-  //     ? referenceDate.getFullYear() + 1
-  //     : referenceDate.getFullYear();
-
-*/

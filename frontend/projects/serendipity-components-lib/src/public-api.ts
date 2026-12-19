@@ -27,18 +27,16 @@ export { DialogService } from './lib/services/dialogs/dialog';
 // Use "export type" for interfaces to let isolatedModules compile them correctly
 export type { ColumnDef } from './lib/models/models';
 
-
 //
 // AASB 1060 Financial Statements Public API Surface
 //
 
 export { CreateFinancialStatementDialog } from './lib/components/dialogs/create-financial-statement-dialog/create-financial-statement-dialog';
 export { FinancialStatementDialog } from './lib/components/dialogs/financial-statement-dialog/financial-statement-dialog';
-// export { Spreadsheet } from './lib/components/spreadsheet/spreadsheet';
 export { AasbFinancialStatement, getBaseColumnWidths } from './lib/components/financial-statement/aasb-financial-statement';
 
 // Use "export type" for interfaces to let isolatedModules compile them correctly
 export type { CreateFinancialStatementDialogData } from './lib/components/dialogs/create-financial-statement-dialog/create-financial-statement-dialog';
 export type { CreateFinancialStatementResult } from './lib/components/dialogs/create-financial-statement-dialog/create-financial-statement-dialog';
 export type { FinancialStatementDialogData } from './lib/components/dialogs/financial-statement-dialog/financial-statement-dialog';
-export type { StatementType } from './lib/components/dialogs/create-financial-statement-dialog/create-financial-statement-dialog';
+export type { StatementType } from './lib/components/financial-statement/statement-types';
