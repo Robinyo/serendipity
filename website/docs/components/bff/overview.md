@@ -1,6 +1,5 @@
 # Overview
 
-
 The Backend for Frontend (BFF) design pattern is an architectural approach that a browser-based application can use to
 handle all of its authentication and authorization responsibilities and API interactions, for example:
 

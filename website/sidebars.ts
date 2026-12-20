@@ -112,10 +112,10 @@ const sidebars: SidebarsConfig = {
       items: [
         {
           type: 'category',
-          label: 'Backend for Frontend',
+          label: 'Nginx',
           items: [
-            'components/bff/overview',
-            'components/bff/configuration'
+            'components/nginx/overview',
+            'components/nginx/configuration'
           ],
         },
         {
@@ -128,10 +128,18 @@ const sidebars: SidebarsConfig = {
         },
         {
           type: 'category',
-          label: 'Nginx',
+          label: 'AASB Financial Statement',
           items: [
-            'components/nginx/overview',
-            'components/nginx/configuration'
+            'components/financial-statement/aasb-financial-statement/overview',
+            'components/financial-statement/aasb-financial-statement/configuration'
+          ],
+        },
+        {
+          type: 'category',
+          label: 'Backend for Frontend',
+          items: [
+            'components/bff/overview',
+            'components/bff/configuration'
           ],
         },
         {
