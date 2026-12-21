@@ -1,4 +1,4 @@
-import type { StatementRowDef } from '../statement-types';
+import type { StatementRowDef } from '../../statement-types';
 
 export function buildCashFlowsRows(): StatementRowDef[] {
   const rows: StatementRowDef[] = [

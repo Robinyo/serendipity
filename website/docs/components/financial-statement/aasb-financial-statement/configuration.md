@@ -12,10 +12,16 @@ financial-statement/
 ├── statement-types.ts                   # StatementType, RowDirection, RowKind, StatementRowDef, widths
 ├── aasb-numeric.renderer.ts             # aasbNumericRenderer + createNumericColumn
 └── templates/
-    ├── profit-or-loss.template.ts       # Initial rows + applyProfitOrLossFormulas + insert helper
-    ├── financial-position.template.ts   # buildFinancialPositionRows
-    ├── changes-in-equity.template.ts    # buildChangesInEquityRows
-    └── cash-flows.template.ts           # buildCashFlowsRows + applyCashFlowsFormulas
+    └── deloitte/
+        ├── profit-or-loss.template.ts       # Initial rows + applyProfitOrLossFormulas + insert helper
+        ├── financial-position.template.ts   # buildFinancialPositionRows
+        ├── changes-in-equity.template.ts    # buildChangesInEquityRows
+        └── cash-flows.template.ts           # buildCashFlowsRows + applyCashFlowsFormulas
+    └── pwc/
+        ├── profit-or-loss.template.ts       # Initial rows + applyProfitOrLossFormulas + insert helper
+        ├── financial-position.template.ts   # buildFinancialPositionRows
+        ├── changes-in-equity.template.ts    # buildChangesInEquityRows
+        └── cash-flows.template.ts           # buildCashFlowsRows + applyCashFlowsFormulas    
 ```
 
 * **Why one component + separate templates:** Column widths, `hiddenColumns`, HyperFormula setup, accounting underlines, parentheses rendering, and edit normalisation are shared, while each statement has distinct row structures and subtotal rules.

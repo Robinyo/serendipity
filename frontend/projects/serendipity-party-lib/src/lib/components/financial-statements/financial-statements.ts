@@ -121,6 +121,7 @@ export class FinancialStatements {
   //
 
   public onCreate() {
+
     this.logger.info('Financial Statement Component: onCreate()');
 
     const createDialogRef = this.dialogService.open(CreateFinancialStatementDialog, {

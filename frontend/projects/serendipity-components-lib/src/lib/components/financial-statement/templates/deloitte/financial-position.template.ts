@@ -1,4 +1,4 @@
-import type { StatementRowDef } from '../statement-types';
+import type { StatementRowDef } from '../../statement-types';
 
 export function buildFinancialPositionRows(): StatementRowDef[] {
   const r1 = (idx: number) => idx + 1;

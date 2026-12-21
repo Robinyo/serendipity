@@ -1,4 +1,4 @@
-import type { StatementRowDef } from '../statement-types';
+import type { StatementRowDef } from '../../statement-types';
 
 export function buildChangesInEquityRows(yearEnded: number): StatementRowDef[] {
   const yMinus2 = yearEnded - 2;

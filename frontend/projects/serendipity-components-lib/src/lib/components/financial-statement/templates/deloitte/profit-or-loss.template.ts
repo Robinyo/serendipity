@@ -1,4 +1,4 @@
-import type { RowDirection, StatementRowDef } from '../statement-types';
+import type { RowDirection, StatementRowDef } from '../../statement-types';
 
 export function createInitialProfitOrLossRows(): StatementRowDef[] {
   return [

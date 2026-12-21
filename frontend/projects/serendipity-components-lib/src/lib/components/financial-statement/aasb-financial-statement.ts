@@ -24,22 +24,18 @@ import {
   type RowDirection,
   type RowKind,
   type StatementRowDef,
+  type StatementTemplateId,
   type StatementType,
 } from './statement-types';
-import {
-  applyCashFlowsFormulas,
-  buildCashFlowsRows,
-} from './templates/cash-flows.template';
-import { buildChangesInEquityRows } from './templates/changes-in-equity.template';
-import { buildFinancialPositionRows } from './templates/financial-position.template';
-import {
-  applyProfitOrLossFormulas,
-  createInitialProfitOrLossRows,
-  insertProfitOrLossLineItem,
-} from './templates/profit-or-loss.template';
+import { resolveTemplateEntry } from './templates/template-registry';
 
 export { getBaseColumnWidths } from './statement-types';
-export type { RowDirection, StatementRowDef, StatementType } from './statement-types';
+export type {
+  RowDirection,
+  StatementRowDef,
+  StatementTemplateId,
+  StatementType,
+} from './statement-types';
 
 @Component({
   selector: 'aasb-financial-statement',
@@ -100,17 +96,26 @@ export type { RowDirection, StatementRowDef, StatementType } from './statement-t
 })
 export class AasbFinancialStatement {
   readonly statementType = input<StatementType>('Statement of Profit or Loss');
+  readonly templateId = input<StatementTemplateId>('pwc-sample');
   readonly yearEnded = input<number>(2026);
   readonly hideSource = input<boolean>(false);
   readonly hideNotes = input<boolean>(false);
 
   private readonly rows = signal<StatementRowDef[]>(
-    this.buildRowsFor(this.statementType(), this.yearEnded())
+    this.buildRowsFor(
+      this.statementType(),
+      this.yearEnded(),
+      this.templateId()
+    )
   );
 
   constructor() {
     effect(() => {
-      const nextRows = this.buildRowsFor(this.statementType(), this.yearEnded());
+      const nextRows = this.buildRowsFor(
+        this.statementType(),
+        this.yearEnded(),
+        this.templateId()
+      );
       this.rows.set(nextRows);
     });
   }
@@ -140,14 +145,9 @@ export class AasbFinancialStatement {
   private readonly activeRowDefs = computed<StatementRowDef[] | null>(() => {
     const currentRows = this.rows();
     if (!currentRows.length) return null;
-    switch (this.statementType()) {
-      case 'Statement of Profit or Loss':
-        return applyProfitOrLossFormulas(currentRows);
-      case 'Statement of Cash Flows':
-        return applyCashFlowsFormulas(currentRows);
-      default:
-        return currentRows;
-    }
+
+    const entry = resolveTemplateEntry(this.statementType(), this.templateId());
+    return entry?.applyFormulas ? entry.applyFormulas(currentRows) : currentRows;
   });
 
   readonly sheetData = computed<(string | number)[][]>(() => {
@@ -231,7 +231,7 @@ export class AasbFinancialStatement {
         "Share<br>capital<br>$'000",
         "Hedging<br>reserve<br>$'000",
         "Retained<br>earnings<br>$'000",
-        "Total equity<br>$'000",
+        "Total<br>equity<br>$'000",
       ]
       : [
         'Source',
@@ -346,8 +346,11 @@ export class AasbFinancialStatement {
     notes = ''
   ): void {
     if (!this.isProfitOrLoss()) return;
+    const entry = resolveTemplateEntry(this.statementType(), this.templateId());
+    if (!entry?.insertLineItem) return;
+
     this.rows.update((current) =>
-      insertProfitOrLossLineItem(current, direction, label, aasbRef, notes)
+      entry.insertLineItem!(current, direction, label, aasbRef, notes)
     );
   }
 
@@ -404,19 +407,10 @@ export class AasbFinancialStatement {
 
   private buildRowsFor(
     statementType: StatementType,
-    yearEnded: number
+    yearEnded: number,
+    templateId: StatementTemplateId
   ): StatementRowDef[] {
-    switch (statementType) {
-      case 'Statement of Profit or Loss':
-        return createInitialProfitOrLossRows();
-      case 'Statement of Financial Position':
-        return buildFinancialPositionRows();
-      case 'Statement of Changes in Equity':
-        return buildChangesInEquityRows(yearEnded);
-      case 'Statement of Cash Flows':
-        return buildCashFlowsRows();
-      default:
-        return [];
-    }
+    const entry = resolveTemplateEntry(statementType, templateId);
+    return entry ? entry.buildRows(yearEnded) : [];
   }
 }

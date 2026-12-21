@@ -6,6 +6,30 @@ export type StatementType =
   | 'Statement of Changes in Equity'
   | 'Statement of Cash Flows';
 
+export type StatementTemplateId = 'deloitte' | 'pwc-sample';
+
+export interface StatementTemplateMeta {
+  id: StatementTemplateId;
+  label: string;
+  source: 'Deloitte' | 'PwC';
+  hasSampleValues: boolean;
+}
+
+export const STATEMENT_TEMPLATES: readonly StatementTemplateMeta[] = [
+  {
+    id: 'deloitte',
+    label: 'Deloitte Model (Structure)',
+    source: 'Deloitte',
+    hasSampleValues: false,
+  },
+  {
+    id: 'pwc-sample',
+    label: 'PwC Illustrative (Sample Values)',
+    source: 'PwC',
+    hasSampleValues: true,
+  },
+];
+
 export type RowDirection = 'inflow' | 'outflow' | 'neutral';
 
 export type RowKind =
