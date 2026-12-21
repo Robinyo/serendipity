@@ -95,8 +95,9 @@ export type {
   `,
 })
 export class AasbFinancialStatement {
+
   readonly statementType = input<StatementType>('Statement of Profit or Loss');
-  readonly templateId = input<StatementTemplateId>('pwc-sample');
+  readonly templateId = input<StatementTemplateId>('deloitte');
   readonly yearEnded = input<number>(2026);
   readonly hideSource = input<boolean>(false);
   readonly hideNotes = input<boolean>(false);

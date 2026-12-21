@@ -6,7 +6,7 @@ export type StatementType =
   | 'Statement of Changes in Equity'
   | 'Statement of Cash Flows';
 
-export type StatementTemplateId = 'deloitte' | 'pwc-sample';
+export type StatementTemplateId = 'deloitte' | 'pwc';
 
 export interface StatementTemplateMeta {
   id: StatementTemplateId;
@@ -23,7 +23,7 @@ export const STATEMENT_TEMPLATES: readonly StatementTemplateMeta[] = [
     hasSampleValues: false,
   },
   {
-    id: 'pwc-sample',
+    id: 'pwc',
     label: 'PwC Illustrative (Sample Values)',
     source: 'PwC',
     hasSampleValues: true,

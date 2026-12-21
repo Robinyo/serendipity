@@ -127,6 +127,7 @@ export class FinancialStatements {
     const createDialogRef = this.dialogService.open(CreateFinancialStatementDialog, {
       data: {
         defaultStatementType: 'Statement of Profit or Loss',
+        defaultTemplateId: 'deloitte',
         defaultYearEnded: 2026,
       } satisfies CreateFinancialStatementDialogData,
       width: '460px',
@@ -152,6 +153,7 @@ export class FinancialStatements {
 
       const statementData: FinancialStatementDialogData = {
         statementType: result.statementType,
+        templateId: result.templateId,
         yearEnded: result.yearEnded,
         description: this.getDefaultDescription(result.statementType),
       };
@@ -179,107 +181,3 @@ export class FinancialStatements {
   }
 
 }
-
-/*
-
-  public onCreate() {
-
-    this.logger.info('Financial Statement Component: onCreate()');
-
-    const createDialogRef = this.dialogService.open(CreateFinancialStatementDialog, {
-      data: {
-        defaultStatementType: 'Statement of Profit or Loss',
-        defaultYearEnded: 2026,
-      } satisfies CreateFinancialStatementDialogData,
-      width: '460px',
-      maxWidth: '95vw',
-    });
-
-    createDialogRef.afterClosed().subscribe((result?: CreateFinancialStatementResult) => {
-
-      if (!result) {
-        return;
-      }
-
-      // private readonly baseColWidths = [140, 460, 70, 145, 155];
-
-      const visibleGridWidth =
-        (0) +  // Source - Hidden column
-        420 +
-        (0) +  // Notes - Hidden column
-        145 +
-        155;
-
-      const statementData: FinancialStatementDialogData = {
-        // id: crypto.randomUUID(),
-        statementType: result.statementType,
-        yearEnded: result.yearEnded,
-        description: this.getDefaultDescription(result.statementType)
-      };
-
-      const dialogRef = this.dialogService.open(FinancialStatementDialog, {
-        data: statementData,
-        width: `${visibleGridWidth + 48}px`,
-        maxWidth: '95vw',
-        maxHeight: '90vh'
-      });
-
-    });
-
-  }
-
-*/
-
-/*
-
-// private readonly baseColWidths = [140, 360, 70, 145, 155];
-
-const visibleGridWidth =
-  (0) +  // Source - Hidden column
-  360 +
-  (0) +  // Notes - Hidden column
-  145 +
-  155;
-
-const statementData: FinancialStatementDialogData = {
-  statementType: 'Statement of Profit or Loss',
-  yearEnded: 2026,
-  description: 'Reports financial performance over the period.'
-};
-
-const dialogRef = this.dialogService.open(FinancialStatementDialog, {
-  data: statementData,
-  width: `${visibleGridWidth + 48}px`,
-  maxWidth: '95vw',
-  maxHeight: '90vh'
-});
-
-dialogRef.afterClosed().subscribe(result => {
-
-  if (result) {
-    // super.refresh();
-  }
-
-});
-
-*/
-
-/*
-
-    createDialogRef.afterClosed().subscribe((result?: CreateFinancialStatementResult) => {
-      if (!result) {
-        return;
-      }
-
-      const newStatement: FinancialStatement = {
-        id: crypto.randomUUID(),
-        statementType: result.statementType,
-        yearEnded: result.yearEnded,
-        description: this.getDefaultDescription(result.statementType),
-      };
-
-      this.statements.update((current) => [newStatement, ...current]);
-    });
-
-
-*/

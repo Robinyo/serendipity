@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import {
@@ -11,19 +12,26 @@ import {
 } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
+import { startWith } from 'rxjs';
 
-import { StatementType } from '../../financial-statement/statement-types';
+import {
+  STATEMENT_TEMPLATES,
+  type StatementTemplateId,
+  type StatementType,
+} from '../../financial-statement/statement-types';
 
 export type ReportingYearEnd = number;
 
 export interface CreateFinancialStatementDialogData {
   defaultStatementType?: StatementType;
+  defaultTemplateId?: StatementTemplateId;
   defaultYearEnded?: ReportingYearEnd;
   referenceDate?: Date;
 }
 
 export interface CreateFinancialStatementResult {
   statementType: StatementType;
+  templateId: StatementTemplateId;
   yearEnded: ReportingYearEnd;
 }
 
@@ -40,7 +48,7 @@ export function getReportingYearEnds(
 ): ReportingYearEnd[] {
   const baseYear =
     referenceDate.getMonth() < 7
-      ? referenceDate.getFullYear() -1
+      ? referenceDate.getFullYear() - 1
       : referenceDate.getFullYear();
   return Array.from({ length: count }, (_, index) => baseYear - index);
 }
@@ -77,6 +85,21 @@ export function getReportingYearEnds(
         </mat-form-field>
 
         <mat-form-field appearance="outline">
+          <mat-label>Model template</mat-label>
+          <mat-select formControlName="templateId" required>
+            @for (template of statementTemplates; track template.id) {
+              <mat-option [value]="template.id">{{ template.label }}</mat-option>
+            }
+          </mat-select>
+          @if (selectedTemplate()?.hasSampleValues) {
+            <mat-hint>Includes illustrative sample values.</mat-hint>
+          }
+          @if (form.controls.templateId.hasError('required') && form.controls.templateId.touched) {
+            <mat-error>Please select a model template.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
           <mat-label>Reporting period (Year End)</mat-label>
           <mat-select formControlName="yearEnded" required>
             @for (year of reportingYearEnds; track year) {
@@ -84,7 +107,7 @@ export function getReportingYearEnds(
             }
           </mat-select>
           @if (form.controls.yearEnded.hasError('required') && form.controls.yearEnded.touched) {
-            <mat-error>Please select a reporting period year end</mat-error>
+            <mat-error>Please select a reporting period year end.</mat-error>
           }
         </mat-form-field>
       </form>
@@ -124,6 +147,7 @@ export class CreateFinancialStatementDialog {
   });
 
   readonly statementTypes = STATEMENT_TYPES;
+  readonly statementTemplates = STATEMENT_TEMPLATES;
   readonly reportingYearEnds: readonly ReportingYearEnd[] = getReportingYearEnds(
     this.data?.referenceDate
   );
@@ -133,11 +157,26 @@ export class CreateFinancialStatementDialog {
       this.data?.defaultStatementType ?? 'Statement of Profit or Loss',
       { validators: [Validators.required] }
     ),
+    templateId: this.fb.nonNullable.control<StatementTemplateId>(
+      this.data?.defaultTemplateId ?? 'deloitte',
+      { validators: [Validators.required] }
+    ),
     yearEnded: this.fb.nonNullable.control<ReportingYearEnd>(
       this.data?.defaultYearEnded ?? this.reportingYearEnds[0],
       { validators: [Validators.required] }
     ),
   });
+
+  private readonly selectedTemplateId = toSignal(
+    this.form.controls.templateId.valueChanges.pipe(
+      startWith(this.form.controls.templateId.getRawValue())
+    ),
+    { initialValue: this.form.controls.templateId.getRawValue() }
+  );
+
+  readonly selectedTemplate = computed(() =>
+    this.statementTemplates.find((t) => t.id === this.selectedTemplateId())
+  );
 
   onCancel(): void {
     this.dialogRef.close();

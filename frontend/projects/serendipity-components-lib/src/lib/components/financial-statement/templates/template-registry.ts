@@ -4,6 +4,7 @@ import type {
   StatementTemplateId,
   StatementType,
 } from '../statement-types';
+
 import {
   applyCashFlowsFormulas as applyDeloitteCashFlowsFormulas,
   buildCashFlowsRows as buildDeloitteCashFlowsRows,
@@ -15,12 +16,16 @@ import {
   createInitialProfitOrLossRows as createDeloitteProfitOrLossRows,
   insertProfitOrLossLineItem as insertDeloitteProfitOrLossLineItem,
 } from './deloitte/profit-or-loss.template';
+
 import {
   applyCashFlowsFormulas as applyPwcCashFlowsFormulas,
   buildCashFlowsRows as buildPwcCashFlowsRows,
 } from './pwc/cash-flows.template';
 import { buildChangesInEquityRows as buildPwcChangesInEquityRows } from './pwc/changes-in-equity.template';
-import { buildFinancialPositionRows as buildPwcFinancialPositionRows } from './pwc/financial-position.template';
+import {
+  applyFinancialPositionFormulas as applyPwcFinancialPositionFormulas,
+  buildFinancialPositionRows as buildPwcFinancialPositionRows
+} from './pwc/financial-position.template';
 import {
   applyProfitOrLossFormulas as applyPwcProfitOrLossFormulas,
   createInitialProfitOrLossRows as createPwcProfitOrLossRows,
@@ -60,7 +65,7 @@ const TEMPLATE_REGISTRY: Record<
       applyFormulas: applyDeloitteCashFlowsFormulas,
     },
   },
-  'pwc-sample': {
+  'pwc': {
     'Statement of Profit or Loss': {
       buildRows: () => createPwcProfitOrLossRows(),
       applyFormulas: applyPwcProfitOrLossFormulas,
@@ -68,6 +73,7 @@ const TEMPLATE_REGISTRY: Record<
     },
     'Statement of Financial Position': {
       buildRows: () => buildPwcFinancialPositionRows(),
+      applyFormulas: applyPwcFinancialPositionFormulas,
     },
     'Statement of Changes in Equity': {
       buildRows: (yearEnded) => buildPwcChangesInEquityRows(yearEnded),

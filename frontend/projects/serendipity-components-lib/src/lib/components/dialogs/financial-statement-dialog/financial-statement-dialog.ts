@@ -4,8 +4,11 @@ import { MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle, MAT_D
 
 import { AasbFinancialStatement } from '../../financial-statement/aasb-financial-statement';
 
+import type { StatementType, StatementTemplateId } from '../../financial-statement/statement-types';
+
 export interface FinancialStatementDialogData {
-  statementType: 'Statement of Profit or Loss' | 'Statement of Financial Position' | 'Statement of Changes in Equity' | 'Statement of Cash Flows';
+  statementType: StatementType;
+  templateId: StatementTemplateId;
   yearEnded: number;
   description: string;
 }
@@ -33,9 +36,10 @@ export interface FinancialStatementDialogData {
 
     <mat-dialog-content class="dialog-content">
       <aasb-financial-statement [statementType]="data.statementType"
-                   [yearEnded]="data.yearEnded"
-                   [hideSource]="true"
-                   [hideNotes]="true">
+                                [templateId]="data.templateId"
+                                [yearEnded]="data.yearEnded"
+                                [hideSource]="true"
+                                [hideNotes]="true">
       </aasb-financial-statement>
     </mat-dialog-content>
 
