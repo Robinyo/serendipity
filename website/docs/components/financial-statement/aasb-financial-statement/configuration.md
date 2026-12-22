@@ -4,24 +4,25 @@ We use **Handsontable** (with **HyperFormula** for spreadsheet formulas) and **A
 
 ## Directory Structure
 
-We split row templates and formula builders by statement type while keeping a single shared Handsontable component (`AasbFinancialStatement`):
+We split row templates and formula builders by statement type and model provider while keeping a single shared Handsontable component (`AasbFinancialStatement`):
 
 ```text
 financial-statement/
 ├── aasb-financial-statement.ts          # Component, gridSettings, signals, afterChange normalization
-├── statement-types.ts                   # StatementType, RowDirection, RowKind, StatementRowDef, widths
+├── statement-types.ts                   # StatementType, StatementTemplateId, RowDirection, RowKind, StatementRowDef, widths
 ├── aasb-numeric.renderer.ts             # aasbNumericRenderer + createNumericColumn
 └── templates/
-    └── deloitte/
-        ├── profit-or-loss.template.ts       # Initial rows + applyProfitOrLossFormulas + insert helper
-        ├── financial-position.template.ts   # buildFinancialPositionRows
-        ├── changes-in-equity.template.ts    # buildChangesInEquityRows
-        └── cash-flows.template.ts           # buildCashFlowsRows + applyCashFlowsFormulas
+    ├── template-registry.ts             # Provider/statement lookup (deloitte & pwc) + resolveTemplateEntry
+    ├── deloitte/
+    │   ├── profit-or-loss.template.ts       # Initial rows + applyProfitOrLossFormulas + insert helper
+    │   ├── financial-position.template.ts   # buildFinancialPositionRows + applyFinancialPositionFormulas
+    │   ├── changes-in-equity.template.ts    # buildChangesInEquityRows + applyChangesInEquityFormulas
+    │   └── cash-flows.template.ts           # buildCashFlowsRows + applyCashFlowsFormulas
     └── pwc/
         ├── profit-or-loss.template.ts       # Initial rows + applyProfitOrLossFormulas + insert helper
-        ├── financial-position.template.ts   # buildFinancialPositionRows
-        ├── changes-in-equity.template.ts    # buildChangesInEquityRows
-        └── cash-flows.template.ts           # buildCashFlowsRows + applyCashFlowsFormulas    
+        ├── financial-position.template.ts   # buildFinancialPositionRows + applyFinancialPositionFormulas
+        ├── changes-in-equity.template.ts    # buildChangesInEquityRows + applyChangesInEquityFormulas
+        └── cash-flows.template.ts           # buildCashFlowsRows + applyCashFlowsFormulas
 ```
 
 * **Why one component + separate templates:** Column widths, `hiddenColumns`, HyperFormula setup, accounting underlines, parentheses rendering, and edit normalisation are shared, while each statement has distinct row structures and subtotal rules.
@@ -32,15 +33,17 @@ financial-statement/
 
 * Each row carries `direction: 'inflow' | 'outflow' | 'neutral'` and a stable `id`, alongside `kind` (`section | item | subtotal | opening | balance | total`).
 * Line-item amounts (`col3`–`col6`) are normalised to **non-negative magnitudes** (`Math.abs()`) in `onAfterChange` (ignoring `source === 'loadData'`) so users don't accidentally double-negate expenses during edits or copy/paste.
-* Formula builders apply signs dynamically from `direction` rather than relying on hardcoded A1 ranges or manual minus signs.
+* **Signed-value exceptions (PwC templates):** Some sample rows carry signed values directly in their amount cells—for example, `Other gains/losses` (`-138` in `col4` with `direction: 'inflow'`), `Hedging reserve` (`-224` in the current-year sample column), and equity reserve/movement entries (`-312`, `-142`, `-12865`, `-431`, `-25940`). Relax `Math.abs()` normalization in `onAfterChange` for signed/gain-loss rows if users edit those cells.
+* Formula builders apply signs dynamically from `direction` (and ID-based row lookups) rather than relying on hardcoded A1 ranges or manual minus signs.
 
 ### 2. Signal-Backed State & Dynamic Formulas (Add / Delete Ready)
 
-* Row state lives in a writable Angular `signal<StatementRowDef[]>` and re-initialises in an `effect()` when `statementType()` or `yearEnded()` changes.
-* `activeRowDefs()` computes formulas dynamically from the current row order before building `sheetData()`:
-* **Statement of Profit or Loss:** `applyProfitOrLossFormulas()` sums items before `pbt` using `direction`, then links `tax`, `cont-profit`, and `total-profit`.
-* **Statement of Cash Flows:** `applyCashFlowsFormulas()` sums each activity section between its section and subtotal rows, then computes `cf-net-change` and `cf-close-cash` (including `cf-fx`).
-
+* Row state lives in a writable Angular `signal<StatementRowDef[]>` and re-initialises in an `effect()` when `statementType()`, `templateId()`, or `yearEnded()` changes.
+* `activeRowDefs()` computes formulas dynamically from the current row order before building `sheetData()` via `TEMPLATE_REGISTRY`:
+* **Statement of Profit or Loss (Deloitte & PwC):** `applyProfitOrLossFormulas()` sums items before `pbt` using `direction`, then links `tax`, `cont-profit`, and `total-profit` (plus OCI/TCI in PwC).
+* **Statement of Financial Position (Deloitte & PwC):** `applyFinancialPositionFormulas()` computes section `SUM` ranges, subtotals, totals, and `net-assets` dynamically by row ID.
+* **Statement of Changes in Equity (Deloitte & PwC):** `applyChangesInEquityFormulas()` computes subtotals, closing balances, and `col6` row totals dynamically by row ID.
+* **Statement of Cash Flows (Deloitte & PwC):** `applyCashFlowsFormulas()` sums each activity section between its section and subtotal rows, then computes net cash change and closing cash. In PwC, `op-payments-subtotal` is included as an unlabelled subtotal after `op-payments-suppliers` (`op-receipts - op-payments-suppliers`), and the calculated operating cash flow (`42,963` / `30,506`) reflects exact line-item arithmetic rather than the PwC model-book's printed totals (`43,054` / `30,476`).
 * Summary, subtotal, opening, balance, and total rows are marked `readOnly` in amount columns.
 
 ### 3. Handsontable Integration & Styling Gotchas
@@ -78,4 +81,5 @@ Under AASB conventions, parentheses are the standard way to show negative figure
 ## Open Follow-Ups
 
 * Add `insertCashFlowsLineItem()` / section-aware add & delete guards (similar to Profit or Loss).
-* Decide whether **Statement of Financial Position** should keep `aasbDirection: 'neutral'` (signed/negative-only) or adopt section-level sign rules for liabilities/equity.
+* Update any callers/tests asserting `CreateFinancialStatementResult` to expect `templateId` (`'deloitte' | 'pwc'`), and keep `StatementTemplateId` aligned with `TEMPLATE_REGISTRY` keys.
+* Confirm whether `onAfterChange` should exempt signed/gain-loss rows from `Math.abs()` normalization.
