@@ -3,8 +3,12 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
+  inject,
   input,
+  output,
   signal,
+  ViewChild,
 } from '@angular/core';
 import {
   GridSettings,
@@ -36,6 +40,17 @@ export type {
   StatementTemplateId,
   StatementType,
 } from './statement-types';
+
+export interface StatementRowActionEvent {
+  action: 'insert' | 'remove';
+  rowIndex: number;
+  row: StatementRowDef;
+}
+
+const BORDERED_KINDS = new Set<RowKind>(['subtotal', 'balance', 'total']);
+
+const sanitizeHeaderHtml = (dirtyHtml: string): string =>
+  dirtyHtml.replace(/<(?!br\s*\/?>)[^>]+>/gi, '');
 
 @Component({
   selector: 'aasb-financial-statement',
@@ -78,12 +93,16 @@ export type {
       text-transform: uppercase;
     }
 
-    :host ::ng-deep .fs-underline-single {
-      border-bottom: 1px solid currentColor;
+    :host ::ng-deep .handsontable td.fs-top-single {
+      border-top: 1px solid currentColor !important;
     }
 
-    :host ::ng-deep .fs-underline-double {
-      border-bottom: 3px double currentColor;
+    :host ::ng-deep .handsontable td.fs-bottom-single {
+      border-bottom: 1px solid currentColor !important;
+    }
+
+    :host ::ng-deep .handsontable td.fs-bottom-double {
+      border-bottom: 3px double currentColor !important;
     }
 
     :host ::ng-deep .handsontable td.htRight,
@@ -95,12 +114,13 @@ export type {
   `,
 })
 export class AasbFinancialStatement {
-
   readonly statementType = input<StatementType>('Statement of Profit or Loss');
   readonly templateId = input<StatementTemplateId>('deloitte');
   readonly yearEnded = input<number>(2026);
   readonly hideSource = input<boolean>(false);
   readonly hideNotes = input<boolean>(false);
+
+  readonly rowAction = output<StatementRowActionEvent>();
 
   private readonly rows = signal<StatementRowDef[]>(
     this.buildRowsFor(
@@ -109,6 +129,10 @@ export class AasbFinancialStatement {
       this.templateId()
     )
   );
+
+  @ViewChild(HotTableComponent) private hotTable?: HotTableComponent;
+
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
 
   constructor() {
     effect(() => {
@@ -206,19 +230,35 @@ export class AasbFinancialStatement {
     const rows = this.activeRowDefs();
     if (!rows) {
       return {
+        contextMenu: false,
         rowHeaders: true,
         colHeaders: true,
         height: 'auto',
         autoWrapRow: true,
         autoWrapCol: true,
+        sanitizer: sanitizeHeaderHtml,
         licenseKey: 'non-commercial-and-evaluation',
       };
     }
 
     const rowMetaByIndex = new Map<
       number,
-      { kind: RowKind; direction: RowDirection }
-    >(rows.map((row, idx) => [idx, { kind: row.kind, direction: row.direction }]));
+      { kind: RowKind; direction: RowDirection; hasPrevBorder: boolean }
+    >(
+      rows.map((row, idx) => {
+        const prevKind = idx > 0 ? rows[idx - 1].kind : undefined;
+        const hasPrevBorder = prevKind ? BORDERED_KINDS.has(prevKind) : false;
+        return [idx, { kind: row.kind, direction: row.direction, hasPrevBorder }];
+      })
+    );
+
+    const lastFinalRowIndex = (() => {
+      for (let i = rows.length - 1; i >= 0; i--) {
+        const k = rows[i].kind;
+        if (k === 'total' || k === 'balance') return i;
+      }
+      return -1;
+    })();
 
     const changesInEquity = this.isChangesInEquity();
     const profitOrLoss = this.isProfitOrLoss();
@@ -265,6 +305,41 @@ export class AasbFinancialStatement {
     const firstAmountCol = 3;
     const lastAmountCol = changesInEquity ? 6 : 4;
 
+    const canRemoveRowAt = (rowIndex: number): boolean => {
+      const row = rows[rowIndex];
+      return Boolean(row && row.kind === 'item' && row.id !== 'tax');
+    };
+
+    const contextMenuConfig: GridSettings['contextMenu'] = {
+      uiContainer:
+        this.elementRef.nativeElement.closest('mat-dialog') ??
+        this.elementRef.nativeElement,
+      items: {
+        remove_line_item: {
+          name: 'Remove line item',
+          disabled: () => {
+            const selected = this.getSelectedRowIndex(rows);
+            return selected === undefined || !canRemoveRowAt(selected);
+          },
+          callback: (
+            _key: string,
+            selection?: Array<{ start?: { row?: number; col?: number } }>
+          ) => {
+            const rowIndex = selection?.[0]?.start?.row;
+            if (rowIndex === undefined || !canRemoveRowAt(rowIndex)) return;
+            const row = rows[rowIndex];
+
+            const active = document.activeElement as HTMLElement | null;
+            if (active?.closest('.htMenu, .ht-portal')) {
+              active.blur();
+            }
+
+            this.deleteLineItem(row.id);
+          },
+        },
+      },
+    };
+
     return {
       colHeaders,
       rowHeaders: false,
@@ -280,10 +355,20 @@ export class AasbFinancialStatement {
       autoColumnSize: true,
       colWidths: this.effectiveColWidths(),
       columns,
+      contextMenu: contextMenuConfig,
+      beforeRemoveRow: (index: number, amount: number) => {
+        for (let i = index; i < index + amount; i++) {
+          if (!canRemoveRowAt(i)) {
+            return false;
+          }
+        }
+        return true;
+      },
       cells: (row: number, col: number) => {
         const meta = rowMetaByIndex.get(row);
         const kind = meta?.kind;
         const direction = meta?.direction ?? 'neutral';
+        const hasPrevBorder = meta?.hasPrevBorder ?? false;
         const classes: string[] = [];
 
         if (col === 1) {
@@ -297,10 +382,30 @@ export class AasbFinancialStatement {
         const isAmountCol = col >= firstAmountCol && col <= lastAmountCol;
         if (isAmountCol) {
           classes.push('htRight');
+          const isFinalTotalRow = row === lastFinalRowIndex;
+
           if (kind === 'opening') classes.push('fs-opening');
-          if (kind === 'balance') classes.push('fs-balance', 'fs-underline-double');
-          if (kind === 'subtotal') classes.push('fs-subtotal', 'fs-underline-single');
-          if (kind === 'total') classes.push('fs-total', 'fs-underline-double');
+
+          if (kind === 'subtotal') {
+            classes.push('fs-subtotal', 'fs-bottom-single');
+            if (!hasPrevBorder) classes.push('fs-top-single');
+          }
+
+          if (kind === 'balance') {
+            classes.push(
+              'fs-balance',
+              isFinalTotalRow ? 'fs-bottom-double' : 'fs-bottom-single'
+            );
+            if (!hasPrevBorder) classes.push('fs-top-single');
+          }
+
+          if (kind === 'total') {
+            classes.push(
+              'fs-total',
+              isFinalTotalRow ? 'fs-bottom-double' : 'fs-bottom-single'
+            );
+            if (!hasPrevBorder) classes.push('fs-top-single');
+          }
         }
 
         const isSummaryOrSectionRow =
@@ -336,9 +441,22 @@ export class AasbFinancialStatement {
       ) => {
         this.onAfterChange([changes, source]);
       },
+      sanitizer: sanitizeHeaderHtml,
       licenseKey: 'non-commercial-and-evaluation',
     };
   });
+
+  private getSelectedRowIndex(rows: StatementRowDef[]): number | undefined {
+    const selectedRow = this.hotTable?.hotInstance?.getSelectedLast()?.[0];
+    if (
+      typeof selectedRow !== 'number' ||
+      selectedRow < 0 ||
+      selectedRow >= rows.length
+    ) {
+      return undefined;
+    }
+    return selectedRow;
+  }
 
   public addProfitOrLossLineItem(
     direction: Extract<RowDirection, 'inflow' | 'outflow'>,

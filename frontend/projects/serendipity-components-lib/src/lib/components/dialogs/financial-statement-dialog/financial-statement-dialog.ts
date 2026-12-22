@@ -54,9 +54,20 @@ export interface FinancialStatementDialogData {
 
   `,
   styles: `
+    :host {
+      display: flex;
+      flex-direction: column;
+      max-height: 90vh;
+      overflow: hidden;
+    }
 
     .statement-dialog__header {
-      padding: 24px 24px 0;
+      position: relative;
+      z-index: 2;
+      flex: 0 0 auto;
+      padding: 24px 24px 12px;
+      background: var(--mat-dialog-container-color, var(--mat-sys-surface, #fff));
+      border-bottom: 1px solid var(--mat-sys-outline-variant, rgba(0, 0, 0, 0.12));
     }
 
     /* Override default mat-dialog-title bottom margin so subtitle sits close underneath */
@@ -72,13 +83,21 @@ export interface FinancialStatementDialogData {
     }
 
     .dialog-content {
+      position: relative;
+      z-index: 1;
+      flex: 1 1 auto;
+      min-height: 0;
       overflow: auto;
+      isolation: isolate;
+      padding-top: 8px;
     }
 
-    spreadsheet {
-      display: inline-block;
+    mat-dialog-actions {
+      position: relative;
+      z-index: 2;
+      flex: 0 0 auto;
+      background: var(--mat-dialog-container-color, var(--mat-sys-surface, #fff));
     }
-
   `
 })
 export class FinancialStatementDialog {
