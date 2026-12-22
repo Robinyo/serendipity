@@ -95,12 +95,6 @@ Follow the steps in the [Get Started](https://robinyo.github.io/serendipity/docs
 
 ![Financial Statement](https://github.com/Robinyo/serendipity/blob/main/website/static/screen-shots/serendipity/statement-of-profit-or-loss.png)
 
-![Financial Statement](https://github.com/Robinyo/serendipity/blob/main/website/static/screen-shots/serendipity/statement-of-financial-position.png)
-
-![Financial Statement](https://github.com/Robinyo/serendipity/blob/main/website/static/screen-shots/serendipity/statement-of-changes-in-equity.png)
-
-![Financial Statement](https://github.com/Robinyo/serendipity/blob/main/website/static/screen-shots/serendipity/statement-of-cash-flows.png)
-
 ## Web-based Tooling
 
 Serendipity uses [form-js](https://bpmn.io/) to render forms and [bpmn-js](https://bpmn.io/) to display BPMN 2.0 diagrams.

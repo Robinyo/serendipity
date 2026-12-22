@@ -9,8 +9,14 @@ import {
   applyCashFlowsFormulas as applyDeloitteCashFlowsFormulas,
   buildCashFlowsRows as buildDeloitteCashFlowsRows,
 } from './deloitte/cash-flows.template';
-import { buildChangesInEquityRows as buildDeloitteChangesInEquityRows } from './deloitte/changes-in-equity.template';
-import { buildFinancialPositionRows as buildDeloitteFinancialPositionRows } from './deloitte/financial-position.template';
+import {
+  applyChangesInEquityFormulas as applyDeloitteChangesInEquityFormulas,
+  buildChangesInEquityRows as buildDeloitteChangesInEquityRows
+} from './deloitte/changes-in-equity.template';
+import {
+  applyFinancialPositionFormulas as applyDeloitteFinancialPositionFormulas,
+  buildFinancialPositionRows as buildDeloitteFinancialPositionRows
+} from './deloitte/financial-position.template';
 import {
   applyProfitOrLossFormulas as applyDeloitteProfitOrLossFormulas,
   createInitialProfitOrLossRows as createDeloitteProfitOrLossRows,
@@ -21,7 +27,10 @@ import {
   applyCashFlowsFormulas as applyPwcCashFlowsFormulas,
   buildCashFlowsRows as buildPwcCashFlowsRows,
 } from './pwc/cash-flows.template';
-import { buildChangesInEquityRows as buildPwcChangesInEquityRows } from './pwc/changes-in-equity.template';
+import {
+  applyChangesInEquityFormulas as applyPwcChangesInEquityFormulas,
+  buildChangesInEquityRows as buildPwcChangesInEquityRows
+} from './pwc/changes-in-equity.template';
 import {
   applyFinancialPositionFormulas as applyPwcFinancialPositionFormulas,
   buildFinancialPositionRows as buildPwcFinancialPositionRows
@@ -50,37 +59,40 @@ const TEMPLATE_REGISTRY: Record<
 > = {
   deloitte: {
     'Statement of Profit or Loss': {
-      buildRows: () => createDeloitteProfitOrLossRows(),
       applyFormulas: applyDeloitteProfitOrLossFormulas,
+      buildRows: () => createDeloitteProfitOrLossRows(),
       insertLineItem: insertDeloitteProfitOrLossLineItem,
     },
     'Statement of Financial Position': {
+      applyFormulas: applyDeloitteFinancialPositionFormulas,
       buildRows: () => buildDeloitteFinancialPositionRows(),
     },
     'Statement of Changes in Equity': {
+      applyFormulas: applyDeloitteChangesInEquityFormulas,
       buildRows: (yearEnded) => buildDeloitteChangesInEquityRows(yearEnded),
     },
     'Statement of Cash Flows': {
-      buildRows: () => buildDeloitteCashFlowsRows(),
       applyFormulas: applyDeloitteCashFlowsFormulas,
+      buildRows: () => buildDeloitteCashFlowsRows(),
     },
   },
   'pwc': {
     'Statement of Profit or Loss': {
-      buildRows: () => createPwcProfitOrLossRows(),
       applyFormulas: applyPwcProfitOrLossFormulas,
+      buildRows: () => createPwcProfitOrLossRows(),
       insertLineItem: insertPwcProfitOrLossLineItem,
     },
     'Statement of Financial Position': {
-      buildRows: () => buildPwcFinancialPositionRows(),
       applyFormulas: applyPwcFinancialPositionFormulas,
+      buildRows: () => buildPwcFinancialPositionRows(),
     },
     'Statement of Changes in Equity': {
+      applyFormulas: applyPwcChangesInEquityFormulas,
       buildRows: (yearEnded) => buildPwcChangesInEquityRows(yearEnded),
     },
     'Statement of Cash Flows': {
-      buildRows: () => buildPwcCashFlowsRows(),
       applyFormulas: applyPwcCashFlowsFormulas,
+      buildRows: () => buildPwcCashFlowsRows(),
     },
   },
 };
