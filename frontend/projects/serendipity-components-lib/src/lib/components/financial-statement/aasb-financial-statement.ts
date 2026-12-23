@@ -310,10 +310,17 @@ export class AasbFinancialStatement {
       return Boolean(row && row.kind === 'item' && row.id !== 'tax');
     };
 
+    const closestDialog = this.elementRef.nativeElement.closest(
+      'financial-statement-dialog'
+    );
+
+    const uiContainer: HTMLElement =
+      closestDialog instanceof HTMLElement
+        ? closestDialog
+        : this.elementRef.nativeElement;
+
     const contextMenuConfig: GridSettings['contextMenu'] = {
-      uiContainer:
-        this.elementRef.nativeElement.closest('mat-dialog') ??
-        this.elementRef.nativeElement,
+      uiContainer,
       items: {
         remove_line_item: {
           name: 'Remove line item',
@@ -356,6 +363,70 @@ export class AasbFinancialStatement {
       colWidths: this.effectiveColWidths(),
       columns,
       contextMenu: contextMenuConfig,
+      afterOnCellContextMenu: (
+        _event: MouseEvent,
+        coords: { row: number; col: number }
+      ) => {
+        const positionMenu = () => {
+          const hot = this.hotTable?.hotInstance;
+          const menuEl = uiContainer.querySelector(
+            '.htContextMenu'
+          ) as HTMLElement | null;
+          if (!hot || !menuEl) return;
+
+          const cellEl = hot.getCell(
+            coords.row,
+            coords.col,
+            true
+          ) as HTMLElement | null;
+          if (!cellEl) return;
+
+          const offsetParent =
+            (menuEl.offsetParent as HTMLElement | null) ?? uiContainer;
+          const scrollEl =
+            (cellEl.closest('mat-dialog-content') as HTMLElement | null) ??
+            uiContainer;
+
+          const parentRect = offsetParent.getBoundingClientRect();
+          const cellRect = cellEl.getBoundingClientRect();
+          const menuRect = menuEl.getBoundingClientRect();
+
+          // Align vertically with the right-clicked row
+          let top = cellRect.top - parentRect.top + offsetParent.scrollTop;
+
+          // Place inside the row width (inset from the right edge so it stays visible)
+          let left =
+            cellRect.right -
+            parentRect.left +
+            offsetParent.scrollLeft -
+            menuRect.width;
+
+          // Clamp within the visible scroll viewport
+          const scrollRect = scrollEl.getBoundingClientRect();
+          const scrollOffsetTop =
+            scrollRect.top - parentRect.top + offsetParent.scrollTop;
+          const scrollOffsetLeft =
+            scrollRect.left - parentRect.left + offsetParent.scrollLeft;
+
+          const minTop = scrollOffsetTop + 8;
+          const maxTop =
+            scrollOffsetTop + scrollEl.clientHeight - menuRect.height - 8;
+          const minLeft = scrollOffsetLeft + 8;
+          const maxLeft =
+            scrollOffsetLeft + scrollEl.clientWidth - menuRect.width - 8;
+
+          top = Math.max(minTop, Math.min(top, maxTop));
+          left = Math.max(minLeft, Math.min(left, maxLeft));
+
+          menuEl.style.top = `${Math.round(top)}px`;
+          menuEl.style.left = `${Math.round(left)}px`;
+        };
+
+        requestAnimationFrame(() => {
+          positionMenu();
+          requestAnimationFrame(positionMenu);
+        });
+      },
       beforeRemoveRow: (index: number, amount: number) => {
         for (let i = index; i < index + amount; i++) {
           if (!canRemoveRowAt(i)) {
@@ -442,6 +513,7 @@ export class AasbFinancialStatement {
         this.onAfterChange([changes, source]);
       },
       sanitizer: sanitizeHeaderHtml,
+      selectionMode: 'single',
       licenseKey: 'non-commercial-and-evaluation',
     };
   });

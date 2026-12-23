@@ -162,7 +162,7 @@ export class FinancialStatements {
         data: statementData,
         width: `${visibleGridWidth + 48}px`,
         maxWidth: '95vw',
-        maxHeight: '90vh',
+        maxHeight: '90vh'
       });
     });
   }
