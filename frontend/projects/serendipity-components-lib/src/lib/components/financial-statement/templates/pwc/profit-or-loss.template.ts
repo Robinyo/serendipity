@@ -199,7 +199,7 @@ export function createInitialProfitOrLossRows(): StatementRowDef[] {
     },
     {
       id: 'total-profit',
-      kind: 'total',
+      kind: 'subtotal',
       direction: 'neutral',
       aasbRef: 'AASB 1060:52(f),(53)(a)',
       label: 'Profit for the period',
