@@ -13,7 +13,7 @@ the topic while the work is open.
 
 ## Current surface — what exists today
 
-### Party Service REST API
+## Party Service REST API
 
 The Party Service exposes a REST API under `backend/modules/party-service/`.
 Primary sources:
@@ -39,6 +39,95 @@ See the Party Service component overview at
 `https://robinyo.github.io/serendipity/docs/components/party-service/overview/`
 for the current component-level description (role, domain model, API surface,
 validation, error contract, configuration, relationships).
+
+## Financial Statement Service (AASB CRUD)
+
+Service boundary: `financial-statement-service` behind the Spring Boot BFF.  
+Auth & tenancy: All endpoints require an authenticated session relayed by the BFF and enforce `organisationId` tenant authorization.
+
+### Domain Rules
+
+- **Identity & uniqueness:** A persisted financial statement is scoped by `(organisationId, accountingStandard, statementType, yearEnded)` with `accountingStandard = "AASB"`.
+- **Template seeding:** Creating a statement for `yearEnded` seeds line items from `templateId` when initial rows are not explicitly provided.
+- **Persistence scope:** Only the requested `yearEnded` statement's editable line items and metadata are persisted. Prior-year comparative values are never duplicated into the saved record.
+- **Prior-year comparative lookup:** Read responses look up `(organisationId, accountingStandard, statementType, yearEnded - 1)` live.
+  - If a prior-year statement exists, `hasPriorYearComparative` is `true` and `priorYearStatement` is populated (preserving explicit `0` line values).
+  - If no prior-year statement exists, `hasPriorYearComparative` is `false` and `priorYearStatement` is `null`; the UI hides the `priorYearEnded` comparative column(s).
+- **Protected rows:** Summary/subtotal/balance/total rows and immutable items (such as `tax`) cannot be removed via CRUD or row-deletion hooks.
+- **Concurrency & deletion:** Updates enforce optimistic locking (`version` / `If-Match`). Deletes perform a soft delete (`deletedAt`).
+
+### Endpoints
+
+| Method   | Path                                      | Purpose                                                                                                                                                          |
+|:---------|:------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `GET`    | `/api/financial-statements`               | Fetch a statement + live prior-year comparative (`organisationId`, `statementType`, `yearEnded`), or list available periods (`organisationId`, `statementType`). |
+| `POST`   | `/api/financial-statements`               | Create a new AASB statement for `yearEnded` (seeded from `templateId` if needed).                                                                                |
+| `PUT`    | `/api/financial-statements/{statementId}` | Update the `yearEnded` statement's metadata and line items.                                                                                                      |
+| `DELETE` | `/api/financial-statements/{statementId}` | Soft-delete a financial statement.                                                                                                                               |
+
+### DTOs
+
+#### `StatementLineItemDto`
+
+```json
+{
+  "id": "other_income",
+  "kind": "item",
+  "direction": "inflow",
+  "aasbRef": "AASB 15",
+  "label": "Other income",
+  "notes": "",
+  "values": [12609]
+}
+
+```
+
+* For `Statement of Profit or Loss` and `Statement of Cash Flows`, `values` holds the current-year persisted amount (`[col3]`).
+* For `Statement of Changes in Equity`, `values` holds the period's persisted equity column values (matching the equity columns in order).
+
+#### `FinancialStatementDto`
+
+```json
+{
+  "id": "stmt_01J...",
+  "organisationId": "org_123",
+  "accountingStandard": "AASB",
+  "statementType": "Statement of Profit or Loss",
+  "templateId": "deloitte",
+  "yearEnded": 2026,
+  "version": 1,
+  "updatedAt": "2026-12-24T00:00:00Z",
+  "rows": []
+}
+
+```
+
+#### `FinancialStatementReadResponseDto`
+
+```json
+{
+  "statement": {
+    "id": "stmt_01J...",
+    "organisationId": "org_123",
+    "accountingStandard": "AASB",
+    "statementType": "Statement of Profit or Loss",
+    "templateId": "deloitte",
+    "yearEnded": 2026,
+    "version": 1,
+    "updatedAt": "2026-12-24T00:00:00Z",
+    "rows": []
+  },
+  "priorYearStatement": null,
+  "hasPriorYearComparative": false
+}
+
+```
+
+### Error Semantics
+
+* `400 Bad Request`: Invalid `statementType`, `yearEnded`, or malformed line-item payload (e.g., mutating protected rows).
+* `404 Not Found`: Requested `statementId` or `(organisationId, statementType, yearEnded)` does not exist on `GET` (by ID), `PUT`, or `DELETE`. Missing `yearEnded - 1` during `GET` is **not** a 404.
+* `409 Conflict`: Duplicate `(organisationId, accountingStandard, statementType, yearEnded)` on `POST`, or `version` mismatch on `PUT` (alternatively `412 Precondition Failed` with `If-Match`).
 
 ### BFF profile endpoint (`/api/me`)
 
