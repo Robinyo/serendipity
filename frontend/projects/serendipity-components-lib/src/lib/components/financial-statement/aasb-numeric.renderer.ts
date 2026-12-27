@@ -1,9 +1,20 @@
 import Handsontable from 'handsontable';
+import type { GridSettings } from '@handsontable/angular-wrapper';
 import type { ColumnDef, RowDirection, RowKind } from './statement-types';
 
 export type CellPropsWithDirection = Handsontable.CellProperties & {
   aasbDirection?: RowDirection;
   aasbRowKind?: RowKind;
+};
+
+type ColumnSettingsWithoutRendererIndex = Omit<
+  Extract<GridSettings['columns'], readonly unknown[]>[number],
+  'renderer'
+> & {
+  type?: string;
+  className?: string;
+  numericFormat?: Handsontable.GridSettings['numericFormat'];
+  renderer?: unknown;
 };
 
 export const aasbNumericRenderer = (
@@ -55,10 +66,12 @@ export const aasbNumericRenderer = (
 };
 
 export function createNumericColumn(): ColumnDef {
-  return {
+  const col: ColumnSettingsWithoutRendererIndex = {
     type: 'numeric',
     className: 'htRight',
     numericFormat: { pattern: '(0,0)' },
-    renderer: aasbNumericRenderer as unknown as ColumnDef['renderer'],
-  } as ColumnDef;
+    renderer: aasbNumericRenderer,
+  };
+
+  return col as ColumnDef;
 }

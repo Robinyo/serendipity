@@ -24,6 +24,12 @@ import {
 } from './deloitte/profit-or-loss.template';
 
 import {
+  applyProfitOrLossFormulas as applyKpmgProfitOrLossFormulas,
+  createInitialProfitOrLossRows as createKpmgProfitOrLossRows,
+  insertProfitOrLossLineItem as insertKpmgProfitOrLossLineItem,
+} from './kpmg/profit-or-loss.template';
+
+import {
   applyCashFlowsFormulas as applyPwcCashFlowsFormulas,
   buildCashFlowsRows as buildPwcCashFlowsRows,
 } from './pwc/cash-flows.template';
@@ -76,7 +82,14 @@ const TEMPLATE_REGISTRY: Record<
       buildRows: () => buildDeloitteCashFlowsRows(),
     },
   },
-  'pwc': {
+  kpmg: {
+    'Statement of Profit or Loss': {
+      applyFormulas: applyKpmgProfitOrLossFormulas,
+      buildRows: () => createKpmgProfitOrLossRows(),
+      insertLineItem: insertKpmgProfitOrLossLineItem,
+    },
+  },
+  pwc: {
     'Statement of Profit or Loss': {
       applyFormulas: applyPwcProfitOrLossFormulas,
       buildRows: () => createPwcProfitOrLossRows(),

@@ -23,8 +23,11 @@ import {
   createNumericColumn,
 } from './aasb-numeric.renderer';
 import {
+  AMOUNT_COL_INDEX_TO_KEY,
+  type AmountColumnKey,
   type ColumnDef,
   getBaseColumnWidths,
+  getRowColumnDirection,
   type RowDirection,
   type RowKind,
   type StatementRowDef,
@@ -35,6 +38,7 @@ import { resolveTemplateEntry } from './templates/template-registry';
 
 export { getBaseColumnWidths } from './statement-types';
 export type {
+  AmountColumnKey,
   RowDirection,
   StatementRowDef,
   StatementTemplateId,
@@ -243,12 +247,12 @@ export class AasbFinancialStatement {
 
     const rowMetaByIndex = new Map<
       number,
-      { kind: RowKind; direction: RowDirection; hasPrevBorder: boolean }
+      { row: StatementRowDef; kind: RowKind; hasPrevBorder: boolean }
     >(
       rows.map((row, idx) => {
         const prevKind = idx > 0 ? rows[idx - 1].kind : undefined;
         const hasPrevBorder = prevKind ? BORDERED_KINDS.has(prevKind) : false;
-        return [idx, { kind: row.kind, direction: row.direction, hasPrevBorder }];
+        return [idx, { row, kind: row.kind, hasPrevBorder }];
       })
     );
 
@@ -437,8 +441,8 @@ export class AasbFinancialStatement {
       },
       cells: (row: number, col: number) => {
         const meta = rowMetaByIndex.get(row);
+        const rowDef = meta?.row;
         const kind = meta?.kind;
-        const direction = meta?.direction ?? 'neutral';
         const hasPrevBorder = meta?.hasPrevBorder ?? false;
         const classes: string[] = [];
 
@@ -497,8 +501,14 @@ export class AasbFinancialStatement {
         }
 
         if (isAmountCol) {
+          const colKey = AMOUNT_COL_INDEX_TO_KEY[col];
+          const direction =
+            rowDef && colKey
+              ? getRowColumnDirection(rowDef, colKey)
+              : (rowDef?.direction ?? 'neutral');
+
           cellProps.renderer =
-            aasbNumericRenderer as unknown as Handsontable.CellProperties['renderer'];
+            aasbNumericRenderer as unknown as Handsontable.GridSettings['renderer'];
           cellProps.aasbRowKind = kind;
           cellProps.aasbDirection =
             profitOrLoss || cashFlows ? direction : 'neutral';
@@ -567,28 +577,31 @@ export class AasbFinancialStatement {
         const row = next[rowIdx];
         if (!row || row.kind !== 'item') continue;
 
-        if (col === 3 || col === 4 || col === 5 || col === 6) {
-          const parsed =
-            typeof newVal === 'number'
-              ? newVal
-              : newVal === '' || newVal === null || newVal === undefined
-                ? 0
-                : Number(String(newVal).replace(/,/g, '').trim());
-          const normalized = Number.isNaN(parsed) ? 0 : Math.abs(parsed);
+        const colKey =
+          typeof col === 'number' ? AMOUNT_COL_INDEX_TO_KEY[col] : undefined;
+        if (!colKey) continue;
 
-          if (col === 3 && row.col3 !== normalized) {
-            next[rowIdx] = { ...row, col3: normalized };
-            mutated = true;
-          } else if (col === 4 && row.col4 !== normalized) {
-            next[rowIdx] = { ...row, col4: normalized };
-            mutated = true;
-          } else if (col === 5 && row.col5 !== normalized) {
-            next[rowIdx] = { ...row, col5: normalized };
-            mutated = true;
-          } else if (col === 6 && row.col6 !== normalized) {
-            next[rowIdx] = { ...row, col6: normalized };
+        const parsed =
+          typeof newVal === 'number'
+            ? newVal
+            : newVal === '' || newVal === null || newVal === undefined
+              ? 0
+              : Number(String(newVal).replace(/,/g, '').trim());
+
+        if (Number.isNaN(parsed)) {
+          if (row[colKey] !== 0) {
+            next[rowIdx] = { ...row, [colKey]: 0 };
             mutated = true;
           }
+          continue;
+        }
+
+        const hasPerColumnOverride = Boolean(row.columnDirections?.[colKey]);
+        const normalized = hasPerColumnOverride ? parsed : Math.abs(parsed);
+
+        if (row[colKey] !== normalized) {
+          next[rowIdx] = { ...row, [colKey]: normalized };
+          mutated = true;
         }
       }
 
