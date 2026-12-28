@@ -24,7 +24,7 @@ docker compose -f docker-compose-try.yml up -d
 docker compose -f docker-compose-try-full.yml up -d
 ```
 
-For available Compose files, component URLs, and authentication defaults, see [configure Docker Compose environments](./03-configure.md).
+For available Compose files, component URLs, and authentication defaults, see [configure Docker Compose environments](./configure.md).
 
 ## Stop with Docker Compose
 
