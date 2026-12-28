@@ -19,15 +19,28 @@ import {
 } from './deloitte/financial-position.template';
 import {
   applyProfitOrLossFormulas as applyDeloitteProfitOrLossFormulas,
-  createInitialProfitOrLossRows as createDeloitteProfitOrLossRows,
+  buildProfitOrLossRows as buildDeloitteProfitOrLossRows,
   insertProfitOrLossLineItem as insertDeloitteProfitOrLossLineItem,
 } from './deloitte/profit-or-loss.template';
 
+import {
+  applyCashFlowsFormulas as applyKpmgCashFlowsFormulas,
+  buildCashFlowsRows as buildKpmgCashFlowsRows,
+} from './kpmg/cash-flows.template';
+import {
+  applyChangesInEquityFormulas as applyKpmgChangesInEquityFormulas,
+  buildChangesInEquityRows as buildKpmgChangesInEquityRows
+} from './kpmg/changes-in-equity.template';
+import {
+  applyFinancialPositionFormulas as applyKpmgFinancialPositionFormulas,
+  buildFinancialPositionRows as buildKpmgFinancialPositionRows
+} from './kpmg/financial-position.template';
 import {
   applyProfitOrLossFormulas as applyKpmgProfitOrLossFormulas,
   createInitialProfitOrLossRows as createKpmgProfitOrLossRows,
   insertProfitOrLossLineItem as insertKpmgProfitOrLossLineItem,
 } from './kpmg/profit-or-loss.template';
+
 
 import {
   applyCashFlowsFormulas as applyPwcCashFlowsFormulas,
@@ -43,7 +56,7 @@ import {
 } from './pwc/financial-position.template';
 import {
   applyProfitOrLossFormulas as applyPwcProfitOrLossFormulas,
-  createInitialProfitOrLossRows as createPwcProfitOrLossRows,
+  buildProfitOrLossRows as buildPwcProfitOrLossRows,
   insertProfitOrLossLineItem as insertPwcProfitOrLossLineItem,
 } from './pwc/profit-or-loss.template';
 
@@ -66,7 +79,7 @@ const TEMPLATE_REGISTRY: Record<
   deloitte: {
     'Statement of Profit or Loss': {
       applyFormulas: applyDeloitteProfitOrLossFormulas,
-      buildRows: () => createDeloitteProfitOrLossRows(),
+      buildRows: () => buildDeloitteProfitOrLossRows(),
       insertLineItem: insertDeloitteProfitOrLossLineItem,
     },
     'Statement of Financial Position': {
@@ -88,11 +101,23 @@ const TEMPLATE_REGISTRY: Record<
       buildRows: () => createKpmgProfitOrLossRows(),
       insertLineItem: insertKpmgProfitOrLossLineItem,
     },
+    'Statement of Financial Position': {
+      applyFormulas: applyKpmgFinancialPositionFormulas,
+      buildRows: () => buildKpmgFinancialPositionRows(),
+    },
+    'Statement of Changes in Equity': {
+      applyFormulas: applyKpmgChangesInEquityFormulas,
+      buildRows: (yearEnded) => buildKpmgChangesInEquityRows(yearEnded),
+    },
+    'Statement of Cash Flows': {
+      applyFormulas: applyKpmgCashFlowsFormulas,
+      buildRows: () => buildKpmgCashFlowsRows(),
+    },
   },
   pwc: {
     'Statement of Profit or Loss': {
       applyFormulas: applyPwcProfitOrLossFormulas,
-      buildRows: () => createPwcProfitOrLossRows(),
+      buildRows: () => buildPwcProfitOrLossRows(),
       insertLineItem: insertPwcProfitOrLossLineItem,
     },
     'Statement of Financial Position': {

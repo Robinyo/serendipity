@@ -153,6 +153,10 @@ export class AasbFinancialStatement {
     () => this.statementType() === 'Statement of Changes in Equity'
   );
 
+  private readonly isKpmgChangesInEquity = computed<boolean>(
+    () => this.isChangesInEquity() && this.templateId() === 'kpmg'
+  );
+
   private readonly isProfitOrLoss = computed<boolean>(
     () => this.statementType() === 'Statement of Profit or Loss'
   );
@@ -194,6 +198,21 @@ export class AasbFinancialStatement {
       ];
     }
 
+    if (this.isKpmgChangesInEquity()) {
+      return rows.map((r) => [
+        r.aasbRef,
+        r.label,
+        r.notes,
+        r.col3,
+        r.col4,
+        r.col5 ?? 0,
+        r.col6 ?? 0,
+        r.col7 ?? 0,
+        r.col8 ?? 0,
+        r.col9 ?? 0,
+      ]);
+    }
+
     if (this.isChangesInEquity()) {
       return rows.map((r) => [
         r.aasbRef,
@@ -217,7 +236,7 @@ export class AasbFinancialStatement {
   });
 
   private readonly baseColWidths = computed<number[]>(() =>
-    getBaseColumnWidths(this.statementType())
+    getBaseColumnWidths(this.statementType(), this.templateId())
   );
 
   readonly effectiveColWidths = computed<number[]>(() =>
@@ -265,30 +284,44 @@ export class AasbFinancialStatement {
     })();
 
     const changesInEquity = this.isChangesInEquity();
+    const kpmgEquity = this.isKpmgChangesInEquity();
     const profitOrLoss = this.isProfitOrLoss();
     const cashFlows = this.isCashFlows();
 
-    const colHeaders = changesInEquity
+    const colHeaders = kpmgEquity
       ? [
         'Source',
         '',
         'Notes',
         "Share<br>capital<br>$'000",
+        "Translation<br>reserve<br>$'000",
         "Hedging<br>reserve<br>$'000",
+        "Profits<br>reserve<br>$'000",
+        "Convertible<br>notes<br>$'000",
         "Retained<br>earnings<br>$'000",
         "Total<br>equity<br>$'000",
       ]
-      : [
-        'Source',
-        '',
-        'Notes',
-        this.currentYearHeader(),
-        this.priorYearHeader(),
-      ];
+      : changesInEquity
+        ? [
+          'Source',
+          '',
+          'Notes',
+          "Share<br>capital<br>$'000",
+          "Hedging<br>reserve<br>$'000",
+          "Retained<br>earnings<br>$'000",
+          "Total<br>equity<br>$'000",
+        ]
+        : [
+          'Source',
+          '',
+          'Notes',
+          this.currentYearHeader(),
+          this.priorYearHeader(),
+        ];
 
     const numericCol = createNumericColumn();
 
-    const columns: ColumnDef[] = changesInEquity
+    const columns: ColumnDef[] = kpmgEquity
       ? [
         { type: 'text', className: 'htLeft fs-aasb', readOnly: true },
         { type: 'text', className: 'htLeft', readOnly: true },
@@ -297,17 +330,30 @@ export class AasbFinancialStatement {
         numericCol,
         numericCol,
         numericCol,
+        numericCol,
+        numericCol,
+        numericCol,
       ]
-      : [
-        { type: 'text', className: 'htLeft fs-aasb', readOnly: true },
-        { type: 'text', className: 'htLeft', readOnly: true },
-        { type: 'text', className: 'htCenter', readOnly: true },
-        numericCol,
-        numericCol,
-      ];
+      : changesInEquity
+        ? [
+          { type: 'text', className: 'htLeft fs-aasb', readOnly: true },
+          { type: 'text', className: 'htLeft', readOnly: true },
+          { type: 'text', className: 'htCenter', readOnly: true },
+          numericCol,
+          numericCol,
+          numericCol,
+          numericCol,
+        ]
+        : [
+          { type: 'text', className: 'htLeft fs-aasb', readOnly: true },
+          { type: 'text', className: 'htLeft', readOnly: true },
+          { type: 'text', className: 'htCenter', readOnly: true },
+          numericCol,
+          numericCol,
+        ];
 
     const firstAmountCol = 3;
-    const lastAmountCol = changesInEquity ? 6 : 4;
+    const lastAmountCol = kpmgEquity ? 9 : changesInEquity ? 6 : 4;
 
     const canRemoveRowAt = (rowIndex: number): boolean => {
       const row = rows[rowIndex];
@@ -395,17 +441,13 @@ export class AasbFinancialStatement {
           const cellRect = cellEl.getBoundingClientRect();
           const menuRect = menuEl.getBoundingClientRect();
 
-          // Align vertically with the right-clicked row
           let top = cellRect.top - parentRect.top + offsetParent.scrollTop;
-
-          // Place inside the row width (inset from the right edge so it stays visible)
           let left =
             cellRect.right -
             parentRect.left +
             offsetParent.scrollLeft -
             menuRect.width;
 
-          // Clamp within the visible scroll viewport
           const scrollRect = scrollEl.getBoundingClientRect();
           const scrollOffsetTop =
             scrollRect.top - parentRect.top + offsetParent.scrollTop;
@@ -501,7 +543,8 @@ export class AasbFinancialStatement {
         }
 
         if (isAmountCol) {
-          const colKey = AMOUNT_COL_INDEX_TO_KEY[col];
+          const colKey =
+            typeof col === 'number' ? AMOUNT_COL_INDEX_TO_KEY[col] : undefined;
           const direction =
             rowDef && colKey
               ? getRowColumnDirection(rowDef, colKey)

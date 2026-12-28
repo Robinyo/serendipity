@@ -4,7 +4,7 @@ import type { RowDirection, StatementRowDef } from '../../statement-types';
  * PwC AASB 1060 illustrative Statement of Profit or Loss (sample values in $'000).
  * Column headers remain driven by AasbFinancialStatement (e.g. 30/6/2026 & 30/6/2025 restated*).
  */
-export function createInitialProfitOrLossRows(): StatementRowDef[] {
+export function buildProfitOrLossRows(): StatementRowDef[] {
   return [
     {
       id: 'sec-cont',

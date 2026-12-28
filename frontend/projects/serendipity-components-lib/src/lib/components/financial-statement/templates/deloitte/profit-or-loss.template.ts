@@ -1,6 +1,6 @@
 import type { RowDirection, StatementRowDef } from '../../statement-types';
 
-export function createInitialProfitOrLossRows(): StatementRowDef[] {
+export function buildProfitOrLossRows(): StatementRowDef[] {
   return [
     { id: 'sec-cont', kind: 'section', direction: 'neutral', aasbRef: '', label: 'Continuing operations', notes: '', col3: '', col4: '' },
     { id: 'rev', kind: 'item', direction: 'inflow', aasbRef: 'AASB 1060:52(a)', label: 'Revenue', notes: '4', col3: 0, col4: 0 },

@@ -38,7 +38,20 @@ export const STATEMENT_TEMPLATES: readonly StatementTemplateMeta[] = [
 
 export type RowDirection = 'inflow' | 'outflow' | 'neutral';
 
-export type AmountColumnKey = 'col3' | 'col4' | 'col5' | 'col6';
+/**
+ * Amount columns start at index 3 (column D in Handsontable/HyperFormula).
+ * - P&L / Financial Position / Cash Flows: col3..col4 (D..E)
+ * - Deloitte / PwC Changes in Equity: col3..col6 (D..G)
+ * - KPMG Changes in Equity (6 reserves + Total equity): col3..col9 (D..J)
+ */
+export type AmountColumnKey =
+  | 'col3'
+  | 'col4'
+  | 'col5'
+  | 'col6'
+  | 'col7'
+  | 'col8'
+  | 'col9';
 
 export type RowKind =
   | 'section'
@@ -61,6 +74,9 @@ export interface StatementRowDef {
   col4: number | string;
   col5?: number | string;
   col6?: number | string;
+  col7?: number | string;
+  col8?: number | string;
+  col9?: number | string;
 }
 
 export const AMOUNT_COL_INDEX_TO_KEY: Record<number, AmountColumnKey> = {
@@ -68,6 +84,9 @@ export const AMOUNT_COL_INDEX_TO_KEY: Record<number, AmountColumnKey> = {
   4: 'col4',
   5: 'col5',
   6: 'col6',
+  7: 'col7',
+  8: 'col8',
+  9: 'col9',
 };
 
 export const AMOUNT_COL_KEY_TO_LETTER: Record<AmountColumnKey, string> = {
@@ -75,6 +94,9 @@ export const AMOUNT_COL_KEY_TO_LETTER: Record<AmountColumnKey, string> = {
   col4: 'E',
   col5: 'F',
   col6: 'G',
+  col7: 'H',
+  col8: 'I',
+  col9: 'J',
 };
 
 export function getRowColumnDirection(
@@ -113,8 +135,15 @@ export type ColumnDef = NonNullable<
   Extract<GridSettings['columns'], readonly unknown[]>
 >[number];
 
-export function getBaseColumnWidths(statementType: StatementType): number[] {
-  return statementType === 'Statement of Changes in Equity'
-    ? [0, 460, 0, 125, 125, 130, 130]
-    : [0, 460, 0, 145, 155];
+export function getBaseColumnWidths(
+  statementType: StatementType,
+  templateId?: StatementTemplateId
+): number[] {
+  if (statementType === 'Statement of Changes in Equity') {
+    if (templateId === 'kpmg') {
+      return [0, 360, 0, 115, 115, 115, 115, 115, 115, 130];
+    }
+    return [0, 460, 0, 125, 125, 130, 130];
+  }
+  return [0, 460, 0, 145, 155];
 }
