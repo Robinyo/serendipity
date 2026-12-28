@@ -172,7 +172,7 @@ export class AasbFinancialStatement {
   );
 
   private readonly priorYearHeader = computed<string>(
-    () => `Year ended<br>30/6/${this.priorYearEnded()}<br>$'000<br>(restated*)`
+    () => `Year ended<br>30/6/${this.priorYearEnded()}<br>$'000`
   );
 
   private readonly activeRowDefs = computed<StatementRowDef[] | null>(() => {
@@ -192,7 +192,7 @@ export class AasbFinancialStatement {
           'Line Item',
           'Notes',
           `Year ended 30/6/${this.yearEnded()} ($'000)`,
-          `Year ended 30/6/${this.priorYearEnded()} ($'000) (restated*)`,
+          `Year ended 30/6/${this.priorYearEnded()} ($'000)`,
         ],
         ['', `${this.statementType()} template pending`, '', 0, 0],
       ];
